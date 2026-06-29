@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  featured    Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique
+  description   String
+  shortDesc     String?
+  price         Float
+  compareAtPrice Float?
+  images        String    // JSON array of image URLs
+  categoryId    String
+  category      Category  @relation(fields: [categoryId], references: [id])
+ rating        Float     @default(0)
+  reviewCount   Int       @default(0)
+  stock         Int       @default(100)
+  featured      Boolean   @default(false)
+  isBestSeller  Boolean   @default(false)
+  isNewArrival  Boolean   @default(false)
+  tags          String?   // JSON array of tags
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  orderItems    OrderItem[]  @relation("ProductOrderItems")
+  cartItems     CartItem[]
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  sessionId String
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sessionId, productId])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber      String      @unique
+  sessionId       String
+  status          String      @default("pending") // pending, processing, shipped, delivered, cancelled
+  subtotal        Float
+  shipping        Float       @default(0)
+  tax             Float       @default(0)
+  total           Float
+  shippingAddress String      // JSON
+  paymentMethod   String      // credit_card, paypal, etc.
+  paymentStatus   String      @default("pending") // pending, paid, failed, refunded
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id            String  @id @default(cuid())
+  orderId       String
+  order         Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String?
+  product       Product?  @relation("ProductOrderItems", fields: [productId], references: [id])
+  productName   String
+  productImage  String
+  price         Float
+  quantity      Int
+  createdAt     DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  rating    Int      // 1-5
+  author    String
+  comment   String?
+  createdAt DateTime @default(now())
+}
