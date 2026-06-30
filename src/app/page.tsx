@@ -1,31 +1,372 @@
-'use client'
+"use client";
+
+import { useEffect, useRef, useState, useMemo } from "react";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
+import { useShopStore } from "@/store/shop-store";
+import { useSessionId } from "@/hooks/use-session";
+import {
+  fetchCategories,
+  fetchProducts,
+  fetchProduct,
+  fetchCart,
+  fetchOrders,
+  fetchOrder,
+  seedDatabase,
+} from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { Header } from "@/components/shop/Header";
+import { HeroBanner } from "@/components/shop/HeroBanner";
+import { ProductGrid } from "@/components/shop/ProductGrid";
+import { CategorySection } from "@/components/shop/CategorySection";
+import { ProductDetail } from "@/components/shop/ProductDetail";
+import { CartDrawer } from "@/components/shop/CartDrawer";
+import { CheckoutForm } from "@/components/shop/CheckoutForm";
+import { OrderConfirmation } from "@/components/shop/OrderConfirmation";
+import { OrderHistory } from "@/components/shop/OrderHistory";
+import { Footer } from "@/components/shop/Footer";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+// Create QueryClient OUTSIDE the component to avoid infinite re-renders
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+    },
+  },
+});
+
+function ShopContent() {
+  const {
+    currentView,
+    selectedCategoryId,
+    selectedProductId,
+    searchQuery,
+    navigate,
+    setSearchQuery,
+    lastOrderId,
+  } = useShopStore();
+
+  const sessionId = useSessionId();
+  const seededRef = useRef(false);
+  const [sortBy, setSortBy] = useState("newest");
+  const qc = useQueryClient();
+
+  // Seed database on first visit
+  useEffect(() => {
+    if (seededRef.current) return;
+    const seeded = localStorage.getItem("z-shop-seeded");
+    if (seeded) {
+      seededRef.current = true;
+      return;
+    }
+    seededRef.current = true;
+    seedDatabase()
+      .then(() => {
+        localStorage.setItem("z-shop-seeded", "true");
+        qc.invalidateQueries({ queryKey: ["categories"] });
+        qc.invalidateQueries({ queryKey: ["products"] });
+      })
+      .catch(() => {
+        localStorage.setItem("z-shop-seeded", "true");
+      });
+  }, []);
+
+  // Fetch categories
+  const {
+    data: categories = [],
+    isLoading: categoriesLoading,
+  } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  // Fetch featured products for home
+  const { data: featuredProducts = [], isLoading: featuredLoading } = useQuery({
+    queryKey: ["products", "featured"],
+    queryFn: () => fetchProducts({ featured: true, limit: 8 }),
+    enabled: currentView === "home",
+  });
+
+  // Fetch best sellers
+  const { data: bestSellers = [], isLoading: bestSellersLoading } = useQuery({
+    queryKey: ["products", "bestSeller"],
+    queryFn: () => fetchProducts({ bestSeller: true, limit: 8 }),
+    enabled: currentView === "home",
+  });
+
+  // Fetch new arrivals
+  const { data: newArrivals = [], isLoading: newArrivalsLoading } = useQuery({
+    queryKey: ["products", "newArrival"],
+    queryFn: () => fetchProducts({ newArrival: true, limit: 8 }),
+    enabled: currentView === "home",
+  });
+
+  // Fetch category products for sections on home page
+  const featuredCategories = useMemo(
+    () => categories.filter((c) => c.featured),
+    [categories]
+  );
+
+  const categoryProductQueries = useQuery({
+    queryKey: ["categories-products", featuredCategories.map((c) => c.id)],
+    queryFn: async () => {
+      const results = await Promise.all(
+        featuredCategories.slice(0, 4).map(async (cat) => ({
+          category: cat,
+          products: await fetchProducts({ categoryId: cat.slug, limit: 6 }),
+        }))
+      );
+      return results;
+    },
+    enabled: currentView === "home" && featuredCategories.length > 0,
+  });
+
+  // Category view products
+  const { data: categoryProducts = [], isLoading: categoryProductsLoading } =
+    useQuery({
+      queryKey: ["products", "category", selectedCategoryId, sortBy],
+      queryFn: () =>
+        fetchProducts({
+          categoryId: selectedCategoryId!,
+          sort: sortBy === "price-asc" ? "price_asc" : sortBy === "price-desc" ? "price_desc" : sortBy,
+        }),
+      enabled: currentView === "category" && !!selectedCategoryId,
+    });
+
+  // Search products
+  const { data: searchResults = [], isLoading: searchLoading } = useQuery({
+    queryKey: ["products", "search", searchQuery],
+    queryFn: () => fetchProducts({ search: searchQuery }),
+    enabled: !!searchQuery,
+  });
+
+  // Product detail
+  const { data: productDetailData, isLoading: productLoading } = useQuery({
+    queryKey: ["product", selectedProductId],
+    queryFn: () => fetchProduct(selectedProductId!),
+    enabled: !!selectedProductId,
+  });
+
+  // Order confirmation
+  const { data: lastOrder } = useQuery({
+    queryKey: ["order", lastOrderId],
+    queryFn: () => fetchOrder(lastOrderId!),
+    enabled: !!lastOrderId,
+  });
+
+  // Orders list
+  const { data: orders = [], isLoading: ordersLoading } = useQuery({
+    queryKey: ["orders", sessionId],
+    queryFn: () => fetchOrders(sessionId),
+    enabled: currentView === "orders" && !!sessionId,
+  });
+
+  // Initial cart count
+  useQuery({
+    queryKey: ["cart", sessionId],
+    queryFn: () => fetchCart(sessionId),
+    enabled: !!sessionId,
+  });
+
+  // Determine current view content
+  const renderContent = () => {
+    // Search results view
+    if (searchQuery) {
+      return (
+        <motion.div
+          key="search"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
+        >
+          <h1 className="text-xl font-bold sm:text-2xl">
+            Results for &quot;{searchQuery}&quot;
+          </h1>
+          <div className="mt-6">
+            <ProductGrid
+              products={searchResults}
+              loading={searchLoading}
+              emptyMessage="No products found for your search."
+            />
+          </div>
+        </motion.div>
+      );
+    }
+
+    switch (currentView) {
+      case "home":
+        return (
+          <motion.div
+            key="home"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25 }}
+          >
+            <HeroBanner />
+
+            {/* Featured Products */}
+            <section className="mx-auto max-w-7xl px-4 mt-10 sm:px-6 lg:px-8">
+              <h2 className="text-xl font-bold sm:text-2xl">Featured Products</h2>
+              <div className="mt-4">
+                <ProductGrid
+                  products={featuredProducts}
+                  loading={featuredLoading}
+                  emptyMessage="No featured products at the moment."
+                />
+              </div>
+            </section>
+
+            {/* Category sections */}
+            {categoryProductQueries.data?.map(
+              ({ category, products }) => (
+                <CategorySection
+                  key={category.id}
+                  category={category}
+                  products={products}
+                  loading={false}
+                  onViewAll={(slug) => navigate("category", slug)}
+                />
+              )
+            )}
+
+            {/* Best Sellers */}
+            <section className="mx-auto max-w-7xl px-4 mt-10 sm:px-6 lg:px-8">
+              <h2 className="text-xl font-bold sm:text-2xl">Best Sellers</h2>
+              <div className="mt-4">
+                <ProductGrid
+                  products={bestSellers}
+                  loading={bestSellersLoading}
+                  emptyMessage="Check back soon for our best sellers."
+                />
+              </div>
+            </section>
+
+            {/* New Arrivals */}
+            <section className="mx-auto max-w-7xl px-4 mt-10 mb-10 sm:px-6 lg:px-8">
+              <h2 className="text-xl font-bold sm:text-2xl">New Arrivals</h2>
+              <div className="mt-4">
+                <ProductGrid
+                  products={newArrivals}
+                  loading={newArrivalsLoading}
+                  emptyMessage="Check back soon for new arrivals."
+                />
+              </div>
+            </section>
+          </motion.div>
+        );
+
+      case "category": {
+        const cat = categories.find((c) => c.slug === selectedCategoryId);
+        return (
+          <motion.div
+            key={`category-${selectedCategoryId}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h1 className="text-xl font-bold sm:text-2xl">
+                  {cat?.name || "Category"}
+                </h1>
+                {cat?.description && (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {cat.description}
+                  </p>
+                )}
+              </div>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-[160px]">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">Newest</SelectItem>
+                  <SelectItem value="price-asc">Price: Low to High</SelectItem>
+                  <SelectItem value="price-desc">Price: High to Low</SelectItem>
+                  <SelectItem value="rating">Top Rated</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="mt-6">
+              <ProductGrid
+                products={categoryProducts}
+                loading={categoryProductsLoading}
+                emptyMessage="No products in this category yet."
+              />
+            </div>
+          </motion.div>
+        );
+      }
+
+      case "product":
+        return (
+          <ProductDetail
+            product={productDetailData?.product}
+            reviews={productDetailData?.reviews || []}
+            loading={productLoading}
+          />
+        );
+
+      case "checkout":
+        return <CheckoutForm />;
+
+      case "order-confirmation":
+        return (
+          <OrderConfirmation
+            orderNumber={lastOrder?.orderNumber || ""}
+            total={lastOrder?.total || 0}
+          />
+        );
+
+      case "orders":
+        return <OrderHistory orders={orders} loading={ordersLoading} />;
+
+      default:
+        return null;
+    }
+  };
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    navigate("home");
+  };
+
+  const handleNavigateOrders = () => {
+    navigate("orders");
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <Header
+        categories={categories}
+        onSearch={handleSearch}
+        onNavigateOrders={handleNavigateOrders}
+      />
+
+      <main className="flex-1">
+        <AnimatePresence mode="wait">{renderContent()}</AnimatePresence>
+      </main>
+
+      <Footer categories={categories} />
+      <CartDrawer />
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '100vh',
-      gap: '2rem',
-      padding: '1rem'
-    }}>
-      <div style={{
-        position: 'relative',
-        width: '6rem',
-        height: '6rem'
-      }}>
-        <img
-          src="/logo.svg"
-          alt="Z.ai Logo"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain'
-          }}
-        />
-      </div>
-    </div>
-  )
+    <QueryClientProvider client={queryClient}>
+      <ShopContent />
+    </QueryClientProvider>
+  );
 }
