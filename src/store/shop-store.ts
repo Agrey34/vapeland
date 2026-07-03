@@ -6,7 +6,15 @@ export type ViewType =
   | "product"
   | "checkout"
   | "order-confirmation"
-  | "orders";
+  | "orders"
+  | "admin";
+
+export type AdminSection =
+  | "dashboard"
+  | "products"
+  | "categories"
+  | "orders"
+  | "reviews";
 
 interface ShopState {
   currentView: ViewType;
@@ -16,6 +24,7 @@ interface ShopState {
   cartOpen: boolean;
   lastOrderId: string | null;
   cartItemCount: number;
+  adminSection: AdminSection;
 
   navigate: (view: ViewType, categoryId?: string, productId?: string) => void;
   setSearchQuery: (query: string) => void;
@@ -24,6 +33,9 @@ interface ShopState {
   setLastOrderId: (id: string) => void;
   setCartItemCount: (count: number) => void;
   goHome: () => void;
+  setAdminSection: (section: AdminSection) => void;
+  openAdmin: (section?: AdminSection) => void;
+  closeAdmin: () => void;
 }
 
 export const useShopStore = create<ShopState>((set) => ({
@@ -34,6 +46,7 @@ export const useShopStore = create<ShopState>((set) => ({
   cartOpen: false,
   lastOrderId: null,
   cartItemCount: 0,
+  adminSection: "dashboard",
 
   navigate: (view, categoryId, productId) =>
     set({
@@ -59,4 +72,11 @@ export const useShopStore = create<ShopState>((set) => ({
       selectedProductId: null,
       searchQuery: "",
     }),
+
+  setAdminSection: (section) => set({ adminSection: section }),
+
+  openAdmin: (section = "dashboard") =>
+    set({ currentView: "admin", adminSection: section }),
+
+  closeAdmin: () => set({ currentView: "home" }),
 }));

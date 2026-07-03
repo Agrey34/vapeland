@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Search, ShoppingCart, Package } from "lucide-react";
+import { Search, ShoppingCart, Package, Shield } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,10 @@ interface HeaderProps {
   categories: Category[];
   onSearch: (query: string) => void;
   onNavigateOrders: () => void;
+  onOpenAdmin: () => void;
 }
 
-export function Header({ categories, onSearch, onNavigateOrders }: HeaderProps) {
+export function Header({ categories, onSearch, onNavigateOrders, onOpenAdmin }: HeaderProps) {
   const {
     currentView,
     selectedCategoryId,
@@ -88,6 +89,15 @@ export function Header({ categories, onSearch, onNavigateOrders }: HeaderProps) 
 
         {/* Actions */}
         <div className="flex items-center gap-1 sm:gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative text-zinc-300 hover:text-white"
+            onClick={onOpenAdmin}
+            title="Admin Dashboard"
+          >
+            <Shield size={22} />
+          </Button>
           <Button
             variant="ghost"
             size="icon"

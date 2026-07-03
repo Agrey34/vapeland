@@ -25,6 +25,12 @@ import { CheckoutForm } from "@/components/shop/CheckoutForm";
 import { OrderConfirmation } from "@/components/shop/OrderConfirmation";
 import { OrderHistory } from "@/components/shop/OrderHistory";
 import { Footer } from "@/components/shop/Footer";
+import AdminLayout from "@/components/admin/AdminLayout";
+import DashboardView from "@/components/admin/DashboardView";
+import ProductManager from "@/components/admin/ProductManager";
+import CategoryManager from "@/components/admin/CategoryManager";
+import OrderManager from "@/components/admin/OrderManager";
+import ReviewManager from "@/components/admin/ReviewManager";
 import {
   Select,
   SelectContent,
@@ -43,6 +49,25 @@ const queryClient = new QueryClient({
   },
 });
 
+function AdminViewRouter() {
+  const { adminSection } = useShopStore();
+
+  switch (adminSection) {
+    case "dashboard":
+      return <DashboardView />;
+    case "products":
+      return <ProductManager />;
+    case "categories":
+      return <CategoryManager />;
+    case "orders":
+      return <OrderManager />;
+    case "reviews":
+      return <ReviewManager />;
+    default:
+      return <DashboardView />;
+  }
+}
+
 function ShopContent() {
   const {
     currentView,
@@ -52,6 +77,7 @@ function ShopContent() {
     navigate,
     setSearchQuery,
     lastOrderId,
+    openAdmin,
   } = useShopStore();
 
   const sessionId = useSessionId();
@@ -92,21 +118,21 @@ function ShopContent() {
   const { data: featuredProducts = [], isLoading: featuredLoading } = useQuery({
     queryKey: ["products", "featured"],
     queryFn: () => fetchProducts({ featured: true, limit: 8 }),
-    enabled: currentView === "home",
+    enabled: currentView !== "admin",
   });
 
   // Fetch best sellers
   const { data: bestSellers = [], isLoading: bestSellersLoading } = useQuery({
     queryKey: ["products", "bestSeller"],
     queryFn: () => fetchProducts({ bestSeller: true, limit: 8 }),
-    enabled: currentView === "home",
+    enabled: currentView !== "admin",
   });
 
   // Fetch new arrivals
   const { data: newArrivals = [], isLoading: newArrivalsLoading } = useQuery({
     queryKey: ["products", "newArrival"],
     queryFn: () => fetchProducts({ newArrival: true, limit: 8 }),
-    enabled: currentView === "home",
+    enabled: currentView !== "admin",
   });
 
   // Fetch category products for sections on home page
@@ -345,12 +371,27 @@ function ShopContent() {
     navigate("orders");
   };
 
+  const handleOpenAdmin = () => {
+    openAdmin();
+  };
+
+  // Admin view - full screen, no storefront chrome
+  if (currentView === "admin") {
+    return (
+      <AdminLayout>
+        <AdminViewRouter />
+      </AdminLayout>
+    );
+  }
+
+  // Storefront view
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Header
         categories={categories}
         onSearch={handleSearch}
         onNavigateOrders={handleNavigateOrders}
+        onOpenAdmin={handleOpenAdmin}
       />
 
       <main className="flex-1">
