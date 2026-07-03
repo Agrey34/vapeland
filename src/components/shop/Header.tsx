@@ -64,7 +64,7 @@ export function Header({ categories, onSearch, onNavigateOrders, onOpenAdmin }: 
           className="shrink-0 text-xl font-bold tracking-tight sm:text-2xl"
         >
           <span className="text-primary">Z</span>{" "}
-          <span>Shop</span>
+          <span>Vape</span>
         </button>
 
         {/* Search */}

@@ -60,7 +60,7 @@ export function Footer({ categories }: FooterProps) {
             <ul className="space-y-2 text-sm">
               <li>
                 <span className="cursor-pointer transition-colors hover:text-white">
-                  About Z Shop
+                  About Z Vape
                 </span>
               </li>
               <li>
@@ -105,9 +105,9 @@ export function Footer({ categories }: FooterProps) {
 
         <div className="flex flex-col items-center justify-between gap-4 text-sm text-zinc-400 sm:flex-row">
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-primary">Z Shop</span>
+            <span className="text-lg font-bold text-primary">Z Vape</span>
           </div>
-          <p>© 2024 Z Shop. All rights reserved.</p>
+          <p>&copy; 2024 Z Vape. All rights reserved.</p>
         </div>
       </div>
     </footer>

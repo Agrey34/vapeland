@@ -14,19 +14,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Z Shop - Your One-Stop Online Store",
+  title: "Z Vape - Premium Vaping Products & Accessories",
   description:
-    "Discover amazing products at great prices. Shop electronics, fashion, home goods and more at Z Shop.",
+    "Shop the best vaping devices, e-liquids, pod systems, disposables, and accessories at Z Vape. Premium quality, fast shipping.",
   keywords: [
-    "Z Shop",
-    "online store",
-    "e-commerce",
-    "shopping",
-    "electronics",
-    "fashion",
+    "Z Vape",
+    "vape shop",
+    "vaping",
+    "e-liquid",
+    "pod system",
+    "disposable vape",
+    "box mod",
+    "CBD vape",
   ],
   icons: {
-    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>",
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💨</text></svg>",
   },
 };
 

@@ -21,10 +21,10 @@ export function HeroBanner() {
         {/* Content */}
         <div className="relative flex h-full flex-col justify-center px-6 sm:px-10 md:px-14">
           <h1 className="text-2xl font-bold leading-tight text-white sm:text-3xl md:text-4xl lg:text-5xl">
-            Discover Amazing Products
+            Discover Premium Vaping Products
           </h1>
           <p className="mt-2 max-w-md text-sm text-white/80 sm:text-base md:mt-3 md:text-lg">
-            Shop the latest deals on electronics, fashion, home &amp; more
+            Shop box mods, pod systems, e-liquids, disposables &amp; more
           </p>
           <Button
             onClick={goHome}

@@ -1,0 +1,834 @@
+     1→     1→import { db } from "@/lib/db";
+     2→     2→import { NextResponse } from "next/server";
+     3→     3→
+     4→     4→const categories = [
+     5→     5→  {
+     6→     6→    name: "Electronics",
+     7→     7→    slug: "electronics",
+     8→     8→    description:
+     9→     9→      "Discover the latest in technology, from laptops and smartphones to audio equipment and monitors.",
+    10→    10→    featured: true,
+    11→    11→    sortOrder: 1,
+    12→    12→  },
+    13→    13→  {
+    14→    14→    name: "Fashion",
+    15→    15→    slug: "fashion",
+    16→    16→    description:
+    17→    17→      "Explore trendy clothing, footwear, watches, and accessories for every style.",
+    18→    18→    featured: true,
+    19→    19→    sortOrder: 2,
+    20→    20→  },
+    21→    21→  {
+    22→    22→    name: "Home & Kitchen",
+    23→    23→    slug: "home-kitchen",
+    24→    24→    description:
+    25→    25→      "Transform your living space with smart appliances, lighting, and home decor.",
+    26→    26→    featured: true,
+    27→    27→    sortOrder: 3,
+    28→    28→  },
+    29→    29→  {
+    30→    30→    name: "Sports & Outdoors",
+    31→    31→    slug: "sports-outdoors",
+    32→    32→    description:
+    33→    33→      "Gear up for adventure with fitness equipment, hiking gear, and sports accessories.",
+    34→    34→    featured: true,
+    35→    35→    sortOrder: 4,
+    36→    36→  },
+    37→    37→  {
+    38→    38→    name: "Beauty & Care",
+    39→    39→    slug: "beauty-care",
+    40→    40→    description:
+    41→    41→      "Indulge in premium skincare, haircare, and wellness products for your self-care routine.",
+    42→    42→    featured: true,
+    43→    43→    sortOrder: 5,
+    44→    44→  },
+    45→    45→  {
+    46→    46→    name: "Books & Media",
+    47→    47→    slug: "books-media",
+    48→    48→    description:
+    49→    49→      "Expand your knowledge and entertain yourself with books, educational toys, and media.",
+    50→    50→    featured: true,
+    51→    51→    sortOrder: 6,
+    52→    52→  },
+    53→    53→];
+    54→    54→
+    55→    55→const products = [
+    56→    56→  // Electronics
+    57→    57→  {
+    58→    58→    name: "ProBook Ultra 15\" Laptop",
+    59→    59→    slug: "probook-ultra-15-laptop",
+    60→    60→    description:
+    61→    61→      "Experience unparalleled performance with the ProBook Ultra 15\" Laptop. Featuring a stunning 15.6-inch 4K OLED display, the latest 13th Gen Intel Core i9 processor, 32GB DDR5 RAM, and a 1TB NVMe SSD. Whether you're editing 4K video, running complex simulations, or multitasking between dozens of tabs, this laptop handles it all with ease. The all-metal chassis is just 0.7 inches thin and weighs only 4.2 lbs, making it perfect for professionals on the go.",
+    62→    62→    shortDesc: "15\" 4K OLED, Intel i9, 32GB RAM, 1TB SSD",
+    63→    63→    price: 1299.99,
+    64→    64→    compareAtPrice: 1499.99,
+    65→    65→    images: JSON.stringify(["/images/laptop.png"]),
+    66→    66→    categorySlug: "electronics",
+    67→    67→    rating: 4.7,
+    68→    68→    reviewCount: 128,
+    69→    69→    stock: 45,
+    70→    70→    featured: true,
+    71→    71→    isBestSeller: true,
+    72→    72→    isNewArrival: false,
+    73→    73→    tags: JSON.stringify(["laptop", "computer", "tech", "intel", "4k"]),
+    74→    74→  },
+    75→    75→  {
+    76→    76→    name: "SoundWave Pro Headphones",
+    77→    77→    slug: "soundwave-pro-headphones",
+    78→    78→    description:
+    79→    79→      "Immerse yourself in crystal-clear audio with the SoundWave Pro Headphones. These premium over-ear headphones feature 40mm custom drivers, active noise cancellation with three transparency modes, and up to 40 hours of battery life. The memory foam ear cushions and lightweight design (only 280g) ensure all-day comfort. Supports Bluetooth 5.3 with multipoint connection for seamless switching between devices.",
+    80→    80→    shortDesc: "Active noise cancellation, 40hr battery, Bluetooth 5.3",
+    81→    81→    price: 249.99,
+    82→    82→    compareAtPrice: 299.99,
+    83→    83→    images: JSON.stringify(["/images/headphones.png"]),
+    84→    84→    categorySlug: "electronics",
+    85→    85→    rating: 4.8,
+    86→    86→    reviewCount: 342,
+    87→    87→    stock: 120,
+    88→    88→    featured: true,
+    89→    89→    isBestSeller: true,
+    90→    90→    isNewArrival: true,
+    91→    91→    tags: JSON.stringify([
+    92→    92→      "headphones",
+    93→    93→      "audio",
+    94→    94→      "wireless",
+    95→    95→      "noise-cancelling",
+    96→    96→      "bluetooth",
+    97→    97→    ]),
+    98→    98→  },
+    99→    99→  {
+   100→   100→    name: "Galaxy Nova X Smartphone",
+   101→   101→    slug: "galaxy-nova-x-smartphone",
+   102→   102→    description:
+   103→   103→      "The Galaxy Nova X Smartphone redefines mobile technology with its 6.7-inch Dynamic AMOLED 2X display running at 120Hz. Powered by the latest Snapdragon 8 Gen 3 processor with 12GB of RAM and 256GB of storage, it delivers flagship performance. The triple camera system (200MP main, 12MP ultrawide, 10MP telephoto with 3x optical zoom) captures stunning photos in any lighting. Features an in-display fingerprint sensor and 5000mAh battery with 65W fast charging.",
+   104→   104→    shortDesc: "6.7\" AMOLED 120Hz, 200MP camera, 5000mAh battery",
+   105→   105→    price: 899.99,
+   106→   106→    compareAtPrice: 999.99,
+   107→   107→    images: JSON.stringify(["/images/smartphone.png"]),
+   108→   108→    categorySlug: "electronics",
+   109→   109→    rating: 4.6,
+   110→   110→    reviewCount: 89,
+   111→   111→    stock: 75,
+   112→   112→    featured: true,
+   113→   113→    isBestSeller: false,
+   114→   114→    isNewArrival: true,
+   115→   115→    tags: JSON.stringify([
+   116→   116→      "smartphone",
+   117→   117→      "phone",
+   118→   118→      "mobile",
+   119→   119→      "galaxy",
+   120→   120→      "5g",
+   121→   121→      "camera",
+   122→   122→    ]),
+   123→   123→  },
+   124→   124→  {
+   125→   125→    name: "TechVision 4K Monitor",
+   126→   126→    slug: "techvision-4k-monitor",
+   127→   127→    description:
+   128→   128→      "Elevate your workspace with the TechVision 4K Monitor. This 27-inch IPS panel delivers breathtaking 4K resolution (3840 x 2160) with 100% sRGB and 95% DCI-P3 color coverage. With a 165Hz refresh rate and 1ms response time, it's perfect for both creative professionals and gamers. Features include HDR600 support, USB-C with 90W power delivery, and an ergonomic stand with height, tilt, swivel, and pivot adjustments.",
+   129→   129→    shortDesc: "27\" 4K IPS, 165Hz, HDR600, USB-C 90W",
+   130→   130→    price: 549.99,
+   131→   131→    compareAtPrice: null,
+   132→   132→    images: JSON.stringify(["/images/laptop.png"]),
+   133→   133→    categorySlug: "electronics",
+   134→   134→    rating: 4.5,
+   135→   135→    reviewCount: 67,
+   136→   136→    stock: 30,
+   137→   137→    featured: false,
+   138→   138→    isBestSeller: false,
+   139→   139→    isNewArrival: true,
+   140→   140→    tags: JSON.stringify([
+   141→   141→      "monitor",
+   142→   142→      "display",
+   143→   143→      "4k",
+   144→   144→      "ips",
+   145→   145→      "gaming",
+   146→   146→      "usb-c",
+   147→   147→    ]),
+   148→   148→  },
+   149→   149→
+   150→   150→  // Fashion
+   151→   151→  {
+   152→   152→    name: "Urban Runner Pro Sneakers",
+   153→   153→    slug: "urban-runner-pro-sneakers",
+   154→   154→    description:
+   155→   155→      "Step into comfort and style with the Urban Runner Pro Sneakers. Designed for the modern urbanite, these sneakers feature a breathable knit upper, responsive cushioning midsole, and a durable rubber outsole with superior grip. The memory foam insole molds to your foot for personalized comfort. Available in multiple colorways, they pair perfectly with both casual and athletic wear.",
+   156→   156→    shortDesc: "Breathable knit, responsive cushioning, memory foam insole",
+   157→   157→    price: 129.99,
+   158→   158→    compareAtPrice: 159.99,
+   159→   159→    images: JSON.stringify(["/images/sneakers.png"]),
+   160→   160→    categorySlug: "fashion",
+   161→   161→    rating: 4.4,
+   162→   162→    reviewCount: 215,
+   163→   163→    stock: 200,
+   164→   164→    featured: true,
+   165→   165→    isBestSeller: true,
+   166→   166→    isNewArrival: false,
+   167→   167→    tags: JSON.stringify([
+   168→   168→      "sneakers",
+   169→   169→      "shoes",
+   170→   170→      "footwear",
+   171→   171→      "running",
+   172→   172→      "casual",
+   173→   173→    ]),
+   174→   174→  },
+   175→   175→  {
+   176→   176→    name: "Chronos Elite Smartwatch",
+   177→   177→    slug: "chronos-elite-smartwatch",
+   178→   178→    description:
+   179→   179→      "The Chronos Elite Smartwatch combines luxury craftsmanship with cutting-edge technology. Features a 1.4-inch AMOLED always-on display, titanium case, and sapphire crystal glass. Track over 100 workout modes, monitor heart rate, blood oxygen, and sleep quality. With 7-day battery life, built-in GPS, and 5ATM water resistance, it's ready for any adventure. Seamlessly syncs with both iOS and Android.",
+   180→   180→    shortDesc: "Titanium case, AMOLED display, 7-day battery, GPS",
+   181→   181→    price: 349.99,
+   182→   182→    compareAtPrice: 399.99,
+   183→   183→    images: JSON.stringify(["/images/watch.png"]),
+   184→   184→    categorySlug: "fashion",
+   185→   185→    rating: 4.6,
+   186→   186→    reviewCount: 178,
+   187→   187→    stock: 60,
+   188→   188→    featured: true,
+   189→   189→    isBestSeller: true,
+   190→   190→    isNewArrival: true,
+   191→   191→    tags: JSON.stringify([
+   192→   192→      "smartwatch",
+   193→   193→      "watch",
+   194→   194→      "wearable",
+   195→   195→      "fitness",
+   196→   196→      "gps",
+   197→   197→      "titanium",
+   198→   198→    ]),
+   199→   199→  },
+   200→   200→  {
+   201→   201→    name: "Classic Leather Jacket",
+   202→   202→    slug: "classic-leather-jacket",
+   203→   203→    description:
+   204→   204→      "Crafted from premium full-grain leather, this Classic Leather Jacket is a timeless wardrobe essential. Features a tailored fit with zip-front closure, snap-button collar, and quilted lining for extra warmth. The interior pockets and adjustable waist tabs ensure both functionality and style. With proper care, this jacket only gets better with age, developing a beautiful patina over time.",
+   205→   205→    shortDesc: "Full-grain leather, quilted lining, tailored fit",
+   206→   206→    price: 189.99,
+   207→   207→    compareAtPrice: null,
+   208→   208→    images: JSON.stringify(["/images/sneakers.png"]),
+   209→   209→    categorySlug: "fashion",
+   210→   210→    rating: 4.3,
+   211→   211→    reviewCount: 94,
+   212→   212→    stock: 35,
+   213→   213→    featured: true,
+   214→   214→    isBestSeller: false,
+   215→   215→    isNewArrival: false,
+   216→   216→    tags: JSON.stringify([
+   217→   217→      "jacket",
+   218→   218→      "leather",
+   219→   219→      "fashion",
+   220→   220→      "outerwear",
+   221→   221→      "classic",
+   222→   222→    ]),
+   223→   223→  },
+   224→   224→  {
+   225→   225→    name: "Aviator Sunglasses",
+   226→   226→    slug: "aviator-sunglasses",
+   227→   227→    description:
+   228→   228→      "Soar in style with these Aviator Sunglasses featuring polarized lenses that eliminate glare while providing 100% UV protection. The lightweight metal frame with adjustable nose pads ensures a comfortable, secure fit for all face shapes. Comes with a premium hardshell case and microfiber cleaning cloth. Available in gold, silver, and black frame options.",
+   229→   229→    shortDesc: "Polarized lenses, UV400 protection, metal frame",
+   230→   230→    price: 79.99,
+   231→   231→    compareAtPrice: 99.99,
+   232→   232→    images: JSON.stringify(["/images/watch.png"]),
+   233→   233→    categorySlug: "fashion",
+   234→   234→    rating: 4.2,
+   235→   235→    reviewCount: 156,
+   236→   236→    stock: 150,
+   237→   237→    featured: false,
+   238→   238→    isBestSeller: false,
+   239→   239→    isNewArrival: true,
+   240→   240→    tags: JSON.stringify([
+   241→   241→      "sunglasses",
+   242→   242→      "eyewear",
+   243→   243→      "aviator",
+   244→   244→      "polarized",
+   245→   245→      "uv-protection",
+   246→   246→    ]),
+   247→   247→  },
+   248→   248→
+   249→   249→  // Home & Kitchen
+   250→   250→  {
+   251→   251→    name: "BrewMaster Pro Coffee Maker",
+   252→   252→    slug: "brewmaster-pro-coffee-maker",
+   253→   253→    description:
+   254→   254→      "Start your mornings right with the BrewMaster Pro Coffee Maker. This programmable 12-cup coffee maker features a built-in grinder for the freshest taste, adjustable brew strength, and a thermal carafe that keeps coffee hot for up to 2 hours without a heating plate. The dual water window makes filling easy, and the auto-shutoff feature provides peace of mind. Compatible with both whole beans and pre-ground coffee.",
+   255→   255→    shortDesc: "Built-in grinder, 12-cup thermal carafe, programmable",
+   256→   256→    price: 199.99,
+   257→   257→    compareAtPrice: 249.99,
+   258→   258→    images: JSON.stringify(["/images/coffee-maker.png"]),
+   259→   259→    categorySlug: "home-kitchen",
+   260→   260→    rating: 4.5,
+   261→   261→    reviewCount: 287,
+   262→   262→    stock: 55,
+   263→   263→    featured: true,
+   264→   264→    isBestSeller: true,
+   265→   265→    isNewArrival: false,
+   266→   266→    tags: JSON.stringify([
+   267→   267→      "coffee",
+   268→   268→      "coffee-maker",
+   269→   269→      "kitchen",
+   270→   270→      "appliance",
+   271→   271→      "grinder",
+   272→   272→    ]),
+   273→   273→  },
+   274→   274→  {
+   275→   275→    name: "LumiDesk LED Desk Lamp",
+   276→   276→    slug: "lumidesk-led-desk-lamp",
+   277→   277→    description:
+   278→   278→      "Illuminate your workspace with the LumiDesk LED Desk Lamp. Featuring 5 color temperature modes (2700K-6500K) and 10 brightness levels, this lamp adapts to any task. The flexible gooseneck allows precise positioning, while the built-in USB charging port keeps your devices powered. The sleek, minimalist design complements any desk setup. Eye-care technology reduces flicker and blue light for comfortable extended use.",
+   279→   279→    shortDesc: "5 color temps, 10 brightness levels, USB charging port",
+   280→   280→    price: 89.99,
+   281→   281→    compareAtPrice: null,
+   282→   282→    images: JSON.stringify(["/images/desk-lamp.png"]),
+   283→   283→    categorySlug: "home-kitchen",
+   284→   284→    rating: 4.4,
+   285→   285→    reviewCount: 134,
+   286→   286→    stock: 80,
+   287→   287→    featured: true,
+   288→   288→    isBestSeller: false,
+   289→   289→    isNewArrival: true,
+   290→   290→    tags: JSON.stringify([
+   291→   291→      "lamp",
+   292→   292→      "desk-lamp",
+   293→   293→      "led",
+   294→   294→      "lighting",
+   295→   295→      "office",
+   296→   296→      "eye-care",
+   297→   297→    ]),
+   298→   298→  },
+   299→   299→  {
+   300→   300→    name: "Smart Home Hub",
+   301→   301→    slug: "smart-home-hub",
+   302→   302→    description:
+   303→   303→      "Take control of your smart home with this powerful Smart Home Hub. Compatible with over 5,000 smart devices across 100+ brands including Philips Hue, Nest, Ring, and more. Features built-in Zigbee, Z-Wave, and Wi-Fi for seamless connectivity. The intuitive app and voice control compatibility with Alexa and Google Assistant make managing your home effortless. Set up automations, routines, and scenes with just a few taps.",
+   304→   304→    shortDesc: "Zigbee, Z-Wave, Wi-Fi hub, 5000+ device compatibility",
+   305→   305→    price: 149.99,
+   306→   306→    compareAtPrice: null,
+   307→   307→    images: JSON.stringify(["/images/desk-lamp.png"]),
+   308→   308→    categorySlug: "home-kitchen",
+   309→   309→    rating: 4.3,
+   310→   310→    reviewCount: 98,
+   311→   311→    stock: 40,
+   312→   312→    featured: false,
+   313→   313→    isBestSeller: true,
+   314→   314→    isNewArrival: false,
+   315→   315→    tags: JSON.stringify([
+   316→   316→      "smart-home",
+   317→   317→      "hub",
+   318→   318→      "automation",
+   319→   319→      "zigbee",
+   320→   320→      "z-wave",
+   321→   321→      "iot",
+   322→   322→    ]),
+   323→   323→  },
+   324→   324→  {
+   325→   325→    name: "Ceramic Plant Pot Set",
+   326→   326→    slug: "ceramic-plant-pot-set",
+   327→   327→    description:
+   328→   328→      "Bring nature indoors with this elegant Ceramic Plant Pot Set. Includes 3 pots in graduated sizes (4\", 6\", and 8\" diameter) with matching saucers. Made from premium ceramic with a matte finish and drainage holes to promote healthy plant growth. The modern minimalist design suits any interior style, from bohemian to contemporary. Each pot is hand-finished for a unique touch.",
+   329→   329→    shortDesc: "Set of 3 ceramic pots, drainage holes, modern design",
+   330→   330→    price: 45.99,
+   331→   331→    compareAtPrice: null,
+   332→   332→    images: JSON.stringify(["/images/coffee-maker.png"]),
+   333→   333→    categorySlug: "home-kitchen",
+   334→   334→    rating: 4.6,
+   335→   335→    reviewCount: 72,
+   336→   336→    stock: 100,
+   337→   337→    featured: false,
+   338→   338→    isBestSeller: false,
+   339→   339→    isNewArrival: true,
+   340→   340→    tags: JSON.stringify([
+   341→   341→      "planter",
+   342→   342→      "pot",
+   343→   343→      "ceramic",
+   344→   344→      "home-decor",
+   345→   345→      "garden",
+   346→   346→      "indoor",
+   347→   347→    ]),
+   348→   348→  },
+   349→   349→
+   350→   350→  // Sports & Outdoors
+   351→   351→  {
+   352→   352→    name: "FlexMat Premium Yoga Mat",
+   353→   353→    slug: "flexmat-premium-yoga-mat",
+   354→   354→    description:
+   355→   355→      "Elevate your practice with the FlexMat Premium Yoga Mat. Made from eco-friendly TPE material, this 6mm thick mat provides exceptional cushioning and joint protection. The dual-layer non-slip surface ensures stability in every pose, from downward dog to handstand. Features alignment lines to help perfect your form. Includes a carrying strap for easy transport. Free from PVC, latex, and harmful chemicals.",
+   356→   356→    shortDesc: "6mm TPE, non-slip, alignment lines, eco-friendly",
+   357→   357→    price: 59.99,
+   358→   358→    compareAtPrice: 79.99,
+   359→   359→    images: JSON.stringify(["/images/yoga-mat.png"]),
+   360→   360→    categorySlug: "sports-outdoors",
+   361→   361→    rating: 4.7,
+   362→   362→    reviewCount: 203,
+   363→   363→    stock: 130,
+   364→   364→    featured: true,
+   365→   365→    isBestSeller: true,
+   366→   366→    isNewArrival: false,
+   367→   367→    tags: JSON.stringify([
+   368→   368→      "yoga",
+   369→   369→      "mat",
+   370→   370→      "fitness",
+   371→   371→      "exercise",
+   372→   372→      "eco-friendly",
+   373→   373→      "non-slip",
+   374→   374→    ]),
+   375→   375→  },
+   376→   376→  {
+   377→   377→    name: "Pro Basketball Official",
+   378→   378→    slug: "pro-basketball-official",
+   379→   379→    description:
+   380→   380→      "Play like the pros with the Pro Basketball Official. This official-size and weight basketball (size 7, 29.5\") features a premium composite leather cover for superior grip and durability. The deep channel design enhances ball control, while the butyl bladder provides excellent air retention. Suitable for indoor and outdoor play. Meets all official league specifications.",
+   381→   381→    shortDesc: "Official size 7, composite leather, indoor/outdoor",
+   382→   382→    price: 39.99,
+   383→   383→    compareAtPrice: null,
+   384→   384→    images: JSON.stringify(["/images/yoga-mat.png"]),
+   385→   385→    categorySlug: "sports-outdoors",
+   386→   386→    rating: 4.3,
+   387→   387→    reviewCount: 88,
+   388→   388→    stock: 90,
+   389→   389→    featured: false,
+   390→   390→    isBestSeller: false,
+   391→   391→    isNewArrival: true,
+   392→   392→    tags: JSON.stringify([
+   393→   393→      "basketball",
+   394→   394→      "sports",
+   395→   395→      "ball",
+   396→   396→      "indoor",
+   397→   397→      "outdoor",
+   398→   398→      "official",
+   399→   399→    ]),
+   400→   400→  },
+   401→   401→  {
+   402→   402→    name: "TrailBlaze Hiking Boots",
+   403→   403→    slug: "trailblaze-hiking-boots",
+   404→   404→    description:
+   405→   405→      "Conquer any trail with the TrailBlaze Hiking Boots. Built with a waterproof nubuck leather and mesh upper, these boots keep your feet dry in all conditions. The Vibram outsole provides exceptional traction on varied terrain, while the EVA midsole absorbs shock for all-day comfort. Features a padded collar and tongue, rustproof hardware, and a gusseted tongue to keep debris out. Available in men's and women's sizes.",
+   406→   406→    shortDesc: "Waterproof, Vibram outsole, EVA midsole, nubuck leather",
+   407→   407→    price: 179.99,
+   408→   408→    compareAtPrice: 219.99,
+   409→   409→    images: JSON.stringify(["/images/sneakers.png"]),
+   410→   410→    categorySlug: "sports-outdoors",
+   411→   411→    rating: 4.5,
+   412→   412→    reviewCount: 112,
+   413→   413→    stock: 45,
+   414→   414→    featured: true,
+   415→   415→    isBestSeller: false,
+   416→   416→    isNewArrival: false,
+   417→   417→    tags: JSON.stringify([
+   418→   418→      "boots",
+   419→   419→      "hiking",
+   420→   420→      "outdoor",
+   421→   421→      "waterproof",
+   422→   422→      "trail",
+   423→   423→      "footwear",
+   424→   424→    ]),
+   425→   425→  },
+   426→   426→  {
+   427→   427→    name: "Fitness Tracker Band",
+   428→   428→    slug: "fitness-tracker-band",
+   429→   429→    description:
+   430→   430→      "Track your health and fitness goals with the sleek Fitness Tracker Band. Features continuous heart rate monitoring, sleep tracking, SpO2 measurement, and 20+ exercise modes. The 0.96-inch color display shows notifications, calls, and messages from your smartphone. With a lightweight, sweat-proof design and 14-day battery life, it's the perfect companion for your active lifestyle. Water-resistant to 50 meters.",
+   431→   431→    shortDesc: "Heart rate, sleep tracking, 14-day battery, 50m waterproof",
+   432→   432→    price: 69.99,
+   433→   433→    compareAtPrice: null,
+   434→   434→    images: JSON.stringify(["/images/watch.png"]),
+   435→   435→    categorySlug: "sports-outdoors",
+   436→   436→    rating: 4.1,
+   437→   437→    reviewCount: 321,
+   438→   438→    stock: 200,
+   439→   439→    featured: false,
+   440→   440→    isBestSeller: true,
+   441→   441→    isNewArrival: true,
+   442→   442→    tags: JSON.stringify([
+   443→   443→      "fitness",
+   444→   444→      "tracker",
+   445→   445→      "band",
+   446→   446→      "wearable",
+   447→   447→      "heart-rate",
+   448→   448→      "health",
+   449→   449→    ]),
+   450→   450→  },
+   451→   451→
+   452→   452→  // Beauty & Care
+   453→   453→  {
+   454→   454→    name: "GlowSkin Luxury Set",
+   455→   455→    slug: "glowskin-luxury-set",
+   456→   456→    description:
+   457→   457→      "Pamper your skin with the GlowSkin Luxury Set, a complete skincare routine in one box. Includes a gentle cleanser (150ml), hydrating toner (150ml), vitamin C serum (30ml), moisturizing cream (50ml), and SPF 50 sunscreen (50ml). Formulated with premium ingredients including hyaluronic acid, niacinamide, and retinol. Suitable for all skin types. Cruelty-free and dermatologist tested.",
+   458→   458→    shortDesc: "5-piece skincare set, vitamin C, hyaluronic acid, SPF 50",
+   459→   459→    price: 89.99,
+   460→   460→    compareAtPrice: 119.99,
+   461→   461→    images: JSON.stringify(["/images/skincare.png"]),
+   462→   462→    categorySlug: "beauty-care",
+   463→   463→    rating: 4.8,
+   464→   464→    reviewCount: 267,
+   465→   465→    stock: 75,
+   466→   466→    featured: true,
+   467→   467→    isBestSeller: true,
+   468→   468→    isNewArrival: false,
+   469→   469→    tags: JSON.stringify([
+   470→   470→      "skincare",
+   471→   471→      "beauty",
+   472→   472→      "serum",
+   473→   473→      "moisturizer",
+   474→   474→      "cruelty-free",
+   475→   475→    ]),
+   476→   476→  },
+   477→   477→  {
+   478→   478→    name: "Organic Face Serum",
+   479→   479→    slug: "organic-face-serum",
+   480→   480→    description:
+   481→   481→      "Rejuvenate your skin with our Organic Face Serum. This lightweight, fast-absorbing serum is packed with organic rosehip oil, vitamin E, and sea buckthorn extract. Helps reduce the appearance of fine lines, dark spots, and uneven skin tone. The dropper bottle ensures precise application. 100% organic, vegan, and free from parabens, sulfates, and synthetic fragrances. Suitable for sensitive skin.",
+   482→   482→    shortDesc: "Organic rosehip oil, vitamin E, vegan, paraben-free",
+   483→   483→    price: 49.99,
+   484→   484→    compareAtPrice: null,
+   485→   485→    images: JSON.stringify(["/images/skincare.png"]),
+   486→   486→    categorySlug: "beauty-care",
+   487→   487→    rating: 4.5,
+   488→   488→    reviewCount: 143,
+   489→   489→    stock: 110,
+   490→   490→    featured: false,
+   491→   491→    isBestSeller: false,
+   492→   492→    isNewArrival: true,
+   493→   493→    tags: JSON.stringify([
+   494→   494→      "serum",
+   495→   495→      "organic",
+   496→   496→      "vegan",
+   497→   497→      "skincare",
+   498→   498→      "face",
+   499→   499→      "natural",
+   500→   500→    ]),
+   501→   501→  },
+   502→   502→  {
+   503→   503→    name: "Professional Hair Dryer",
+   504→   504→    slug: "professional-hair-dryer",
+   505→   505→    description:
+   506→   506→      "Achieve salon-quality results at home with the Professional Hair Dryer. Features a powerful 1875W motor with ionic technology for fast drying and frizz-free shine. Three heat settings and two speed settings plus a cool shot button give you complete styling control. Includes a concentrator nozzle and diffuser attachment. The lightweight ergonomic design reduces arm fatigue during use.",
+   507→   507→    shortDesc: "1875W, ionic technology, 3 heat settings, diffuser included",
+   508→   508→    price: 129.99,
+   509→   509→    compareAtPrice: null,
+   510→   510→    images: JSON.stringify(["/images/skincare.png"]),
+   511→   511→    categorySlug: "beauty-care",
+   512→   512→    rating: 4.4,
+   513→   513→    reviewCount: 89,
+   514→   514→    stock: 50,
+   515→   515→    featured: true,
+   516→   516→    isBestSeller: false,
+   517→   517→    isNewArrival: false,
+   518→   518→    tags: JSON.stringify([
+   519→   519→      "hair-dryer",
+   520→   520→      "haircare",
+   521→   521→      "styling",
+   522→   522→      "ionic",
+   523→   523→      "salon",
+   524→   524→    ]),
+   525→   525→  },
+   526→   526→  {
+   527→   527→    name: "Aromatherapy Diffuser",
+   528→   528→    slug: "aromatherapy-diffuser",
+   529→   529→    description:
+   530→   530→      "Create a soothing atmosphere with the Aromatherapy Diffuser. This ultrasonic essential oil diffuser features a beautiful handcrafted wood-grain design and soft LED mood lighting with 7 color options. The 300ml tank provides up to 10 hours of continuous mist, and the auto-shutoff feature activates when the water level is low. Whisper-quiet operation (under 26dB) makes it perfect for bedrooms, offices, and yoga studios.",
+   531→   531→    shortDesc: "300ml, 10hr runtime, 7-color LED, whisper-quiet",
+   532→   532→    price: 39.99,
+   533→   533→    compareAtPrice: 54.99,
+   534→   534→    images: JSON.stringify(["/images/desk-lamp.png"]),
+   535→   535→    categorySlug: "beauty-care",
+   536→   536→    rating: 4.6,
+   537→   537→    reviewCount: 198,
+   538→   538→    stock: 160,
+   539→   539→    featured: false,
+   540→   540→    isBestSeller: false,
+   541→   541→    isNewArrival: true,
+   542→   542→    tags: JSON.stringify([
+   543→   543→      "diffuser",
+   544→   544→      "aromatherapy",
+   545→   545→      "essential-oil",
+   546→   546→      "wellness",
+   547→   547→      "relaxation",
+   548→   548→    ]),
+   549→   549→  },
+   550→   550→
+   551→   551→  // Books & Media
+   552→   552→  {
+   553→   553→    name: "The Art of Programming",
+   554→   554→    slug: "the-art-of-programming",
+   555→   555→    description:
+   556→   556→      "Master the craft of software development with 'The Art of Programming'. This comprehensive 800-page guide covers algorithms, data structures, design patterns, and best practices used by top engineers at leading tech companies. Packed with real-world examples, coding exercises, and interview preparation tips. Written in clear, accessible language suitable for both beginners and experienced developers looking to level up.",
+   557→   557→    shortDesc:
+   558→   558→      "800-page guide, algorithms, data structures, design patterns",
+   559→   559→    price: 34.99,
+   560→   560→    compareAtPrice: null,
+   561→   561→    images: JSON.stringify(["/images/book-set.png"]),
+   562→   562→    categorySlug: "books-media",
+   563→   563→    rating: 4.9,
+   564→   564→    reviewCount: 412,
+   565→   565→    stock: 300,
+   566→   566→    featured: false,
+   567→   567→    isBestSeller: true,
+   568→   568→    isNewArrival: false,
+   569→   569→    tags: JSON.stringify([
+   570→   570→      "book",
+   571→   571→      "programming",
+   572→   572→      "computer-science",
+   573→   573→      "algorithms",
+   574→   574→      "education",
+   575→   575→    ]),
+   576→   576→  },
+   577→   577→  {
+   578→   578→    name: "Mindful Living Guide",
+   579→   579→    slug: "mindful-living-guide",
+   580→   580→    description:
+   581→   581→      "Discover inner peace and balance with the Mindful Living Guide. This beautifully illustrated book offers practical mindfulness techniques, meditation exercises, and journaling prompts for everyday well-being. Learn how to reduce stress, improve focus, and cultivate gratitude in your daily life. Features contributions from psychologists, yoga instructors, and meditation teachers. Includes a 30-day mindfulness challenge.",
+   582→   582→    shortDesc:
+   583→   583→      "Mindfulness techniques, meditation, journaling prompts, 30-day challenge",
+   584→   584→    price: 24.99,
+   585→   585→    compareAtPrice: null,
+   586→   586→    images: JSON.stringify(["/images/book-set.png"]),
+   587→   587→    categorySlug: "books-media",
+   588→   588→    rating: 4.6,
+   589→   589→    reviewCount: 175,
+   590→   590→    stock: 250,
+   591→   591→    featured: false,
+   592→   592→    isBestSeller: false,
+   593→   593→    isNewArrival: true,
+   594→   594→    tags: JSON.stringify([
+   595→   595→      "book",
+   596→   596→      "mindfulness",
+   597→   597→      "meditation",
+   598→   598→      "wellness",
+   599→   599→      "self-help",
+   600→   600→    ]),
+   601→   601→  },
+   602→   602→  {
+   603→   603→    name: "World Atlas Collector's Edition",
+   604→   604→    slug: "world-atlas-collectors-edition",
+   605→   605→    description:
+   606→   606→      "Explore the world from your coffee table with this stunning World Atlas Collector's Edition. Featuring over 200 detailed maps, 500+ breathtaking photographs, and fascinating cultural insights from every corner of the globe. Printed on premium glossy paper with a luxurious leather-bound cover. Each continent receives in-depth coverage including geography, history, and culture. A perfect gift for travel enthusiasts and curious minds.",
+   607→   607→    shortDesc:
+   608→   608→      "200+ maps, 500+ photos, leather-bound, premium paper",
+   609→   609→    price: 49.99,
+   610→   610→    compareAtPrice: null,
+   611→   611→    images: JSON.stringify(["/images/book-set.png"]),
+   612→   612→    categorySlug: "books-media",
+   613→   613→    rating: 4.8,
+   614→   614→    reviewCount: 63,
+   615→   615→    stock: 40,
+   616→   616→    featured: true,
+   617→   617→    isBestSeller: false,
+   618→   618→    isNewArrival: false,
+   619→   619→    tags: JSON.stringify([
+   620→   620→      "book",
+   621→   621→      "atlas",
+   622→   622→      "geography",
+   623→   623→      "travel",
+   624→   624→      "collector",
+   625→   625→      "gift",
+   626→   626→    ]),
+   627→   627→  },
+   628→   628→  {
+   629→   629→    name: "Kids Learning Robot",
+   630→   630→    slug: "kids-learning-robot",
+   631→   631→    description:
+   632→   632→      "Make learning fun with the Kids Learning Robot, an interactive educational companion for children ages 4-10. This adorable robot teaches coding basics, math, spelling, and science through engaging games and activities. Features voice interaction, touch sensors, LED facial expressions, and a built-in story reader. Connects to a companion app for additional content and progress tracking. Durable, child-safe construction with rounded edges.",
+   633→   633→    shortDesc:
+   634→   634→      "Interactive STEM learning, voice interaction, app-connected, ages 4-10",
+   635→   635→    price: 59.99,
+   636→   636→    compareAtPrice: 79.99,
+   637→   637→    images: JSON.stringify(["/images/toy-robot.png"]),
+   638→   638→    categorySlug: "books-media",
+   639→   639→    rating: 4.7,
+   640→   640→    reviewCount: 234,
+   641→   641→    stock: 65,
+   642→   642→    featured: true,
+   643→   643→    isBestSeller: true,
+   644→   644→    isNewArrival: true,
+   645→   645→    tags: JSON.stringify([
+   646→   646→      "toy",
+   647→   647→      "robot",
+   648→   648→      "educational",
+   649→   649→      "STEM",
+   650→   650→      "kids",
+   651→   651→      "learning",
+   652→   652→    ]),
+   653→   653→  },
+   654→   654→];
+   655→   655→
+   656→   656→const reviews = [
+   657→   657→  {
+   658→   658→    productSlug: "probook-ultra-15-laptop",
+   659→   659→    rating: 5,
+   660→   660→    author: "Alex M.",
+   661→   661→    comment:
+   662→   662→      "Absolutely incredible laptop! The 4K OLED display is stunning and the performance is top-notch. Handles everything I throw at it without breaking a sweat.",
+   663→   663→  },
+   664→   664→  {
+   665→   665→    productSlug: "probook-ultra-15-laptop",
+   666→   666→    rating: 4,
+   667→   667→    author: "Sarah K.",
+   668→   668→    comment:
+   669→   669→      "Great laptop overall. Build quality is excellent and battery life is decent. Only wish it had a slightly larger trackpad.",
+   670→   670→  },
+   671→   671→  {
+   672→   672→    productSlug: "soundwave-pro-headphones",
+   673→   673→    rating: 5,
+   674→   674→    author: "Mike T.",
+   675→   675→    comment:
+   676→   676→      "Best noise-cancelling headphones I've ever owned. The sound quality is phenomenal and they're incredibly comfortable for long listening sessions.",
+   677→   677→  },
+   678→   678→  {
+   679→   679→    productSlug: "soundwave-pro-headphones",
+   680→   680→    rating: 5,
+   681→   681→    author: "Emma W.",
+   682→   682→    comment:
+   683→   683→      "These headphones are a game-changer for my commute. The ANC is incredible and the battery lasts forever. Worth every penny!",
+   684→   684→  },
+   685→   685→  {
+   686→   686→    productSlug: "galaxy-nova-x-smartphone",
+   687→   687→    rating: 4,
+   688→   688→    author: "James L.",
+   689→   689→    comment:
+   690→   690→      "The camera on this phone is unbelievable. Night mode shots look like they were taken with a professional camera. Very happy with my purchase.",
+   691→   691→  },
+   692→   692→  {
+   693→   693→    productSlug: "urban-runner-pro-sneakers",
+   694→   694→    rating: 5,
+   695→   695→    author: "Sarah K.",
+   696→   696→    comment:
+   697→   697→      "Most comfortable sneakers I've ever worn. They look great with everything and the cushioning is perfect for all-day walking.",
+   698→   698→  },
+   699→   699→  {
+   700→   700→    productSlug: "chronos-elite-smartwatch",
+   701→   701→    rating: 4,
+   702→   702→    author: "Alex M.",
+   703→   703→    comment:
+   704→   704→      "Beautiful smartwatch with a premium feel. The health tracking features are comprehensive and the battery easily lasts a full week.",
+   705→   705→  },
+   706→   706→  {
+   707→   707→    productSlug: "brewmaster-pro-coffee-maker",
+   708→   708→    rating: 5,
+   709→   709→    author: "Emma W.",
+   710→   710→    comment:
+   711→   711→      "This coffee maker has transformed my mornings! The built-in grinder makes such a difference in flavor. The thermal carafe keeps coffee hot for hours.",
+   712→   712→  },
+   713→   713→  {
+   714→   714→    productSlug: "brewmaster-pro-coffee-maker",
+   715→   715→    rating: 4,
+   716→   716→    author: "Mike T.",
+   717→   717→    comment:
+   718→   718→      "Excellent coffee maker for the price. The programmable features are convenient and the brew strength selector is a nice touch.",
+   719→   719→  },
+   720→   720→  {
+   721→   721→    productSlug: "flexmat-premium-yoga-mat",
+   722→   722→    rating: 5,
+   723→   723→    author: "James L.",
+   724→   724→    comment:
+   725→   725→      "Love this yoga mat! The alignment lines really help with my practice. Great grip and the perfect amount of cushioning.",
+   726→   726→  },
+   727→   727→  {
+   728→   728→    productSlug: "glowskin-luxury-set",
+   729→   729→    rating: 5,
+   730→   730→    author: "Emma W.",
+   731→   731→    comment:
+   732→   732→      "My skin has never looked better! This set has everything you need for a complete skincare routine. The vitamin C serum is especially amazing.",
+   733→   733→  },
+   734→   734→  {
+   735→   735→    productSlug: "glowskin-luxury-set",
+   736→   736→    rating: 4,
+   737→   737→    author: "Sarah K.",
+   738→   738→    comment:
+   739→   739→      "Great value for a complete skincare set. All products feel high-quality and my skin feels nourished after just two weeks of use.",
+   740→   740→  },
+   741→   741→  {
+   742→   742→    productSlug: "the-art-of-programming",
+   743→   743→    rating: 5,
+   744→   744→    author: "Mike T.",
+   745→   745→    comment:
+   746→   746→      "This is the best programming book I've ever read. Clear explanations, great examples, and the interview prep section helped me land my dream job!",
+   747→   747→  },
+   748→   748→  {
+   749→   749→    productSlug: "kids-learning-robot",
+   750→   750→    rating: 5,
+   751→   751→    author: "Sarah K.",
+   752→   752→    comment:
+   753→   753→      "My 6-year-old is obsessed with this robot! She's learning coding basics without even realizing it. The interactive games keep her engaged for hours.",
+   754→   754→  },
+   755→   755→  {
+   756→   756→    productSlug: "trailblaze-hiking-boots",
+   757→   757→    rating: 4,
+   758→   758→    author: "James L.",
+   759→   759→    comment:
+   760→   760→      "These boots are waterproof as advertised. Survived a rainy hike through mud and streams with completely dry feet. Excellent traction too.",
+   761→   761→  },
+   762→   762→];
+   763→   763→
+   764→   764→export async function POST() {
+   765→   765→  try {
+   766→   766→    // Clear existing data in reverse dependency order
+   767→   767→    await db.orderItem.deleteMany();
+   768→   768→    await db.order.deleteMany();
+   769→   769→    await db.cartItem.deleteMany();
+   770→   770→    await db.review.deleteMany();
+   771→   771→    await db.product.deleteMany();
+   772→   772→    await db.category.deleteMany();
+   773→   773→
+   774→   774→    // Seed categories
+   775→   775→    for (const cat of categories) {
+   776→   776→      await db.category.upsert({
+   777→   777→        where: { slug: cat.slug },
+   778→   778→        update: cat,
+   779→   779→        create: cat,
+   780→   780→      });
+   781→   781→    }
+   782→   782→
+   783→   783→    // Seed products
+   784→   784→    for (const prod of products) {
+   785→   785→      const category = await db.category.findUnique({
+   786→   786→        where: { slug: prod.categorySlug },
+   787→   787→      });
+   788→   788→      if (!category) continue;
+   789→   789→
+   790→   790→      const { categorySlug, ...productData } = prod;
+   791→   791→      await db.product.upsert({
+   792→   792→        where: { slug: prod.slug },
+   793→   793→        update: productData,
+   794→   794→        create: {
+   795→   795→          ...productData,
+   796→   796→          categoryId: category.id,
+   797→   797→        },
+   798→   798→      });
+   799→   799→    }
+   800→   800→
+   801→   801→    // Seed reviews
+   802→   802→    for (const review of reviews) {
+   803→   803→      const product = await db.product.findUnique({
+   804→   804→        where: { slug: review.productSlug },
+   805→   805→      });
+   806→   806→      if (!product) continue;
+   807→   807→
+   808→   808→      const { productSlug, ...reviewData } = review;
+   809→   809→      await db.review.create({
+   810→   810→        data: {
+   811→   811→          ...reviewData,
+   812→   812→          productId: product.id,
+   813→   813→        },
+   814→   814→      });
+   815→   815→    }
+   816→   816→
+   817→   817→    const categoryCount = await db.category.count();
+   818→   818→    const productCount = await db.product.count();
+   819→   819→    const reviewCount = await db.review.count();
+   820→   820→
+   821→   821→    return NextResponse.json({
+   822→   822→      success: true,
+   823→   823→      categories: categoryCount,
+   824→   824→      products: productCount,
+   825→   825→      reviews: reviewCount,
+   826→   826→    });
+   827→   827→  } catch (error) {
+   828→   828→    console.error("Seed error:", error);
+   829→   829→    return NextResponse.json(
+   830→   830→      { success: false, error: "Failed to seed database" },
+   831→   831→      { status: 500 }
+   832→   832→    );
+   833→   833→  }
+   834→   834→}

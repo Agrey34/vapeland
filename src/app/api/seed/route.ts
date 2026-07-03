@@ -3,767 +3,546 @@ import { NextResponse } from "next/server";
 
 const categories = [
   {
-    name: "Electronics",
-    slug: "electronics",
+    name: "Box Mods",
+    slug: "box-mods",
     description:
-      "Discover the latest in technology, from laptops and smartphones to audio equipment and monitors.",
+      "Powerful and customizable box mod vape devices for advanced vapers who want full control over wattage, temperature, and airflow.",
     featured: true,
     sortOrder: 1,
   },
   {
-    name: "Fashion",
-    slug: "fashion",
+    name: "Pod Systems",
+    slug: "pod-systems",
     description:
-      "Explore trendy clothing, footwear, watches, and accessories for every style.",
+      "Compact and easy-to-use pod systems perfect for beginners and on-the-go vaping. Refillable or pre-filled pod options available.",
     featured: true,
     sortOrder: 2,
   },
   {
-    name: "Home & Kitchen",
-    slug: "home-kitchen",
+    name: "E-Liquids",
+    slug: "e-liquids",
     description:
-      "Transform your living space with smart appliances, lighting, and home decor.",
+      "Premium e-liquids in every flavor imaginable — from fruity blends and desserts to menthol and tobacco. Available in various nicotine strengths.",
     featured: true,
     sortOrder: 3,
   },
   {
-    name: "Sports & Outdoors",
-    slug: "sports-outdoors",
+    name: "Disposables",
+    slug: "disposables",
     description:
-      "Gear up for adventure with fitness equipment, hiking gear, and sports accessories.",
+      "Hassle-free disposable vapes with no charging or refilling needed. Just open, puff, and enjoy. Available in thousands of puffs.",
     featured: true,
     sortOrder: 4,
   },
   {
-    name: "Beauty & Care",
-    slug: "beauty-care",
+    name: "Accessories",
+    slug: "accessories",
     description:
-      "Indulge in premium skincare, haircare, and wellness products for your self-care routine.",
+      "Everything you need to keep your vape running — replacement coils, batteries, chargers, cases, and more.",
     featured: true,
     sortOrder: 5,
   },
   {
-    name: "Books & Media",
-    slug: "books-media",
+    name: "CBD Vapes",
+    slug: "cbd-vapes",
     description:
-      "Expand your knowledge and entertain yourself with books, educational toys, and media.",
+      "CBD-infused vaping products for wellness and relaxation. Lab-tested, hemp-derived CBD in convenient vape pens and pods.",
     featured: true,
     sortOrder: 6,
   },
 ];
 
 const products = [
-  // Electronics
+  // Box Mods
   {
-    name: "ProBook Ultra 15\" Laptop",
-    slug: "probook-ultra-15-laptop",
+    name: "ThunderStorm 200W Box Mod",
+    slug: "thunderstorm-200w-box-mod",
     description:
-      "Experience unparalleled performance with the ProBook Ultra 15\" Laptop. Featuring a stunning 15.6-inch 4K OLED display, the latest 13th Gen Intel Core i9 processor, 32GB DDR5 RAM, and a 1TB NVMe SSD. Whether you're editing 4K video, running complex simulations, or multitasking between dozens of tabs, this laptop handles it all with ease. The all-metal chassis is just 0.7 inches thin and weighs only 4.2 lbs, making it perfect for professionals on the go.",
-    shortDesc: "15\" 4K OLED, Intel i9, 32GB RAM, 1TB SSD",
-    price: 1299.99,
-    compareAtPrice: 1499.99,
-    images: JSON.stringify(["/images/laptop.png"]),
-    categorySlug: "electronics",
+      "Unleash massive clouds with the ThunderStorm 200W Box Mod. This dual-battery powerhouse features a vibrant 1.3-inch TFT color display, adjustable wattage up to 200W, and a comprehensive temperature control suite supporting Ni200, Ti, SS316, and TCR modes. The zinc alloy chassis with carbon fiber inlays feels premium in hand, while the intuitive UI makes it easy to dial in your perfect vape. Compatible with 25mm atomizers without overhang.",
+    shortDesc: "200W dual battery, TFT display, full TC suite",
+    price: 89.99,
+    compareAtPrice: 119.99,
+    images: JSON.stringify(["/images/box-mod.png"]),
+    categorySlug: "box-mods",
     rating: 4.7,
-    reviewCount: 128,
+    reviewCount: 234,
     stock: 45,
     featured: true,
     isBestSeller: true,
     isNewArrival: false,
-    tags: JSON.stringify(["laptop", "computer", "tech", "intel", "4k"]),
+    tags: JSON.stringify(["box mod", "200w", "temperature control", "dual battery"]),
   },
   {
-    name: "SoundWave Pro Headphones",
-    slug: "soundwave-pro-headphones",
+    name: "CloudRider Pro Vape Kit",
+    slug: "cloudrider-pro-vape-kit",
     description:
-      "Immerse yourself in crystal-clear audio with the SoundWave Pro Headphones. These premium over-ear headphones feature 40mm custom drivers, active noise cancellation with three transparency modes, and up to 40 hours of battery life. The memory foam ear cushions and lightweight design (only 280g) ensure all-day comfort. Supports Bluetooth 5.3 with multipoint connection for seamless switching between devices.",
-    shortDesc: "Active noise cancellation, 40hr battery, Bluetooth 5.3",
-    price: 249.99,
-    compareAtPrice: 299.99,
-    images: JSON.stringify(["/images/headphones.png"]),
-    categorySlug: "electronics",
+      "The CloudRider Pro is the ultimate all-in-one vape kit for intermediate to advanced vapers. Featuring a 3000mAh built-in battery, 100W max output, and the included CloudTank sub-ohm tank with mesh coils rated for 0.15Ω. The kit delivers exceptional flavor and dense vapor production. USB-C fast charging gets you back to vaping in under an hour. Available in 6 stunning colorways.",
+    shortDesc: "100W kit, 3000mAh battery, includes sub-ohm tank",
+    price: 129.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/box-mod.png"]),
+    categorySlug: "box-mods",
+    rating: 4.5,
+    reviewCount: 156,
+    stock: 30,
+    featured: true,
+    isBestSeller: false,
+    isNewArrival: true,
+    tags: JSON.stringify(["vape kit", "sub-ohm", "mesh coil", "usb-c"]),
+  },
+  {
+    name: "VortexX 150W TC Mod",
+    slug: "vortexx-150w-tc-mod",
+    description:
+      "The VortexX 150W brings precision temperature control vaping to a sleek, pocket-friendly form factor. Powered by a single 21700 battery (included), this mod offers 150W of power and supports wattage, bypass, and three TC modes. The 0.96-inch OLED screen displays all your settings clearly. Crafted from durable aluminum alloy with a soft-touch finish for a comfortable grip during extended sessions.",
+    shortDesc: "150W single 21700, OLED screen, compact design",
+    price: 74.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/box-mod.png"]),
+    categorySlug: "box-mods",
+    rating: 4.4,
+    reviewCount: 98,
+    stock: 60,
+    featured: false,
+    isBestSeller: false,
+    isNewArrival: true,
+    tags: JSON.stringify(["tc mod", "150w", "compact", "21700 battery"]),
+  },
+  {
+    name: "Inferno Dual Battery Mod",
+    slug: "inferno-dual-battery-mod",
+    description:
+      "Built for cloud chasers and flavor chasers alike, the Inferno Dual Battery Mod delivers up to 230W of raw power. The ergonomic design fits naturally in your hand, and the 2-inch color touchscreen provides an intuitive interface for adjusting all settings. Supports VW, VV, TC-SS, TC-TI, TC-NI, TCR, and bypass modes. Includes a silicone protective sleeve and USB-C cable.",
+    shortDesc: "230W dual battery, 2\" touchscreen, 7 output modes",
+    price: 99.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/box-mod.png"]),
+    categorySlug: "box-mods",
+    rating: 4.6,
+    reviewCount: 187,
+    stock: 35,
+    featured: false,
+    isBestSeller: true,
+    isNewArrival: false,
+    tags: JSON.stringify(["dual battery", "touchscreen", "230w", "cloud chaser"]),
+  },
+
+  // Pod Systems
+  {
+    name: "SlimPod Ultra Pod Kit",
+    slug: "slimpod-ultra-pod-kit",
+    description:
+      "The SlimPod Ultra redefines portable vaping with its ultra-thin profile and powerful performance. The 1000mAh battery lasts all day, while the 3ml refillable pods feature a built-in 1.0Ω mesh coil for outstanding flavor. Draw-activated with no buttons to fiddle with — just inhale and enjoy. The magnetic pod connection ensures a secure fit and easy swapping. USB-C charging with LED indicator.",
+    shortDesc: "1000mAh, 3ml refillable pods, draw-activated",
+    price: 39.99,
+    compareAtPrice: 54.99,
+    images: JSON.stringify(["/images/pod-system.png"]),
+    categorySlug: "pod-systems",
     rating: 4.8,
-    reviewCount: 342,
+    reviewCount: 312,
     stock: 120,
     featured: true,
     isBestSeller: true,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "headphones",
-      "audio",
-      "wireless",
-      "noise-cancelling",
-      "bluetooth",
-    ]),
+    isNewArrival: false,
+    tags: JSON.stringify(["pod kit", "refillable", "draw-activated", "ultra portable"]),
   },
   {
-    name: "Galaxy Nova X Smartphone",
-    slug: "galaxy-nova-x-smartphone",
+    name: "NanoPuff Closed Pod System",
+    slug: "nanopuff-closed-pod-system",
     description:
-      "The Galaxy Nova X Smartphone redefines mobile technology with its 6.7-inch Dynamic AMOLED 2X display running at 120Hz. Powered by the latest Snapdragon 8 Gen 3 processor with 12GB of RAM and 256GB of storage, it delivers flagship performance. The triple camera system (200MP main, 12MP ultrawide, 10MP telephoto with 3x optical zoom) captures stunning photos in any lighting. Features an in-display fingerprint sensor and 5000mAh battery with 65W fast charging.",
-    shortDesc: "6.7\" AMOLED 120Hz, 200MP camera, 5000mAh battery",
-    price: 899.99,
-    compareAtPrice: 999.99,
-    images: JSON.stringify(["/images/smartphone.png"]),
-    categorySlug: "electronics",
-    rating: 4.6,
-    reviewCount: 89,
-    stock: 75,
-    featured: true,
-    isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "smartphone",
-      "phone",
-      "mobile",
-      "galaxy",
-      "5g",
-      "camera",
-    ]),
-  },
-  {
-    name: "TechVision 4K Monitor",
-    slug: "techvision-4k-monitor",
-    description:
-      "Elevate your workspace with the TechVision 4K Monitor. This 27-inch IPS panel delivers breathtaking 4K resolution (3840 x 2160) with 100% sRGB and 95% DCI-P3 color coverage. With a 165Hz refresh rate and 1ms response time, it's perfect for both creative professionals and gamers. Features include HDR600 support, USB-C with 90W power delivery, and an ergonomic stand with height, tilt, swivel, and pivot adjustments.",
-    shortDesc: "27\" 4K IPS, 165Hz, HDR600, USB-C 90W",
-    price: 549.99,
+      "Perfect for beginners, the NanoPuff uses convenient pre-filled pods with no mess or maintenance. Each pod contains 2ml of 5% nicotine salt e-liquid and lasts approximately 500 puffs. The device features a 400mAh battery, smooth auto-draw activation, and a sleek matte finish. Simply pop in a pod and you're ready to go. Available in 12+ flavors.",
+    shortDesc: "Pre-filled pods, 5% nicotine salt, beginner-friendly",
+    price: 29.99,
     compareAtPrice: null,
-    images: JSON.stringify(["/images/laptop.png"]),
-    categorySlug: "electronics",
-    rating: 4.5,
-    reviewCount: 67,
-    stock: 30,
+    images: JSON.stringify(["/images/pod-system.png"]),
+    categorySlug: "pod-systems",
+    rating: 4.3,
+    reviewCount: 445,
+    stock: 200,
     featured: false,
     isBestSeller: false,
     isNewArrival: true,
-    tags: JSON.stringify([
-      "monitor",
-      "display",
-      "4k",
-      "ips",
-      "gaming",
-      "usb-c",
-    ]),
+    tags: JSON.stringify(["closed pod", "nicotine salt", "beginner", "pre-filled"]),
   },
-
-  // Fashion
   {
-    name: "Urban Runner Pro Sneakers",
-    slug: "urban-runner-pro-sneakers",
+    name: "AirFlow Open Pod Device",
+    slug: "airflow-open-pod-device",
     description:
-      "Step into comfort and style with the Urban Runner Pro Sneakers. Designed for the modern urbanite, these sneakers feature a breathable knit upper, responsive cushioning midsole, and a durable rubber outsole with superior grip. The memory foam insole molds to your foot for personalized comfort. Available in multiple colorways, they pair perfectly with both casual and athletic wear.",
-    shortDesc: "Breathable knit, responsive cushioning, memory foam insole",
-    price: 129.99,
-    compareAtPrice: 159.99,
-    images: JSON.stringify(["/images/sneakers.png"]),
-    categorySlug: "fashion",
-    rating: 4.4,
-    reviewCount: 215,
-    stock: 200,
-    featured: true,
+      "The AirFlow gives you the freedom to use any e-liquid with its refillable 2.5ml pods. The adjustable airflow system lets you choose between a tight MTL draw or a looser restricted DTL vape. Powered by an 800mAh battery with passthrough charging, so you can vape while it charges. The side-fill design makes refilling clean and simple. Compatible with both freebase and salt nic e-liquids.",
+    shortDesc: "Adjustable airflow, refillable 2.5ml pod, passthrough charging",
+    price: 44.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/pod-system.png"]),
+    categorySlug: "pod-systems",
+    rating: 4.5,
+    reviewCount: 267,
+    stock: 80,
+    featured: false,
     isBestSeller: true,
     isNewArrival: false,
-    tags: JSON.stringify([
-      "sneakers",
-      "shoes",
-      "footwear",
-      "running",
-      "casual",
-    ]),
+    tags: JSON.stringify(["open pod", "adjustable airflow", "MTL", "passthrough"]),
   },
   {
-    name: "Chronos Elite Smartwatch",
-    slug: "chronos-elite-smartwatch",
+    name: "StealthPod Mini Kit",
+    slug: "stealthpod-mini-kit",
     description:
-      "The Chronos Elite Smartwatch combines luxury craftsmanship with cutting-edge technology. Features a 1.4-inch AMOLED always-on display, titanium case, and sapphire crystal glass. Track over 100 workout modes, monitor heart rate, blood oxygen, and sleep quality. With 7-day battery life, built-in GPS, and 5ATM water resistance, it's ready for any adventure. Seamlessly syncs with both iOS and Android.",
-    shortDesc: "Titanium case, AMOLED display, 7-day battery, GPS",
-    price: 349.99,
-    compareAtPrice: 399.99,
-    images: JSON.stringify(["/images/watch.png"]),
-    categorySlug: "fashion",
-    rating: 4.6,
-    reviewCount: 178,
-    stock: 60,
-    featured: true,
-    isBestSeller: true,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "smartwatch",
-      "watch",
-      "wearable",
-      "fitness",
-      "gps",
-      "titanium",
-    ]),
-  },
-  {
-    name: "Classic Leather Jacket",
-    slug: "classic-leather-jacket",
-    description:
-      "Crafted from premium full-grain leather, this Classic Leather Jacket is a timeless wardrobe essential. Features a tailored fit with zip-front closure, snap-button collar, and quilted lining for extra warmth. The interior pockets and adjustable waist tabs ensure both functionality and style. With proper care, this jacket only gets better with age, developing a beautiful patina over time.",
-    shortDesc: "Full-grain leather, quilted lining, tailored fit",
-    price: 189.99,
+      "True to its name, the StealthPod Mini is one of the smallest pod systems on the market. Measuring just 95mm x 20mm x 12mm, it slips effortlessly into any pocket. Despite its tiny size, it packs a 600mAh battery and features a 1.5ml refillable pod with a 0.8Ω coil. The minimalist design with no buttons provides a pure draw-activated experience. Perfect for stealth vaping on the go.",
+    shortDesc: "Ultra-compact 95mm, 600mAh, no-button design",
+    price: 34.99,
     compareAtPrice: null,
-    images: JSON.stringify(["/images/sneakers.png"]),
-    categorySlug: "fashion",
-    rating: 4.3,
-    reviewCount: 94,
-    stock: 35,
+    images: JSON.stringify(["/images/pod-system.png"]),
+    categorySlug: "pod-systems",
+    rating: 4.2,
+    reviewCount: 178,
+    stock: 150,
     featured: true,
     isBestSeller: false,
     isNewArrival: false,
-    tags: JSON.stringify([
-      "jacket",
-      "leather",
-      "fashion",
-      "outerwear",
-      "classic",
-    ]),
+    tags: JSON.stringify(["mini pod", "stealth", "ultra compact", "draw-activated"]),
+  },
+
+  // E-Liquids
+  {
+    name: "Mystic Mango E-Liquid 60ml",
+    slug: "mystic-mango-e-liquid-60ml",
+    description:
+      "Escape to a tropical paradise with Mystic Mango. This vibrant e-liquid captures the essence of ripe, juicy mangoes blended with a hint of creamy coconut. Made with premium USP-grade propylene glycol and vegetable glycerin in a 70/30 VG/PG ratio for massive clouds and intense flavor. Available in 0mg, 3mg, and 6mg nicotine strengths. Childproof cap and tamper-evident seal.",
+    shortDesc: "Mango coconut blend, 70/30 VG/PG, 60ml bottle",
+    price: 19.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/e-liquid.png"]),
+    categorySlug: "e-liquids",
+    rating: 4.8,
+    reviewCount: 567,
+    stock: 300,
+    featured: true,
+    isBestSeller: true,
+    isNewArrival: false,
+    tags: JSON.stringify(["e-liquid", "mango", "tropical", "fruit", "70VG"]),
   },
   {
-    name: "Aviator Sunglasses",
-    slug: "aviator-sunglasses",
+    name: "Arctic Ice Menthol 60ml",
+    slug: "arctic-ice-menthol-60ml",
     description:
-      "Soar in style with these Aviator Sunglasses featuring polarized lenses that eliminate glare while providing 100% UV protection. The lightweight metal frame with adjustable nose pads ensures a comfortable, secure fit for all face shapes. Comes with a premium hardshell case and microfiber cleaning cloth. Available in gold, silver, and black frame options.",
-    shortDesc: "Polarized lenses, UV400 protection, metal frame",
-    price: 79.99,
-    compareAtPrice: 99.99,
-    images: JSON.stringify(["/images/watch.png"]),
-    categorySlug: "fashion",
-    rating: 4.2,
-    reviewCount: 156,
+      "Cool down with Arctic Ice Menthol, the ultimate refreshing vape. A crisp, clean menthol flavor that delivers an icy blast with every puff. Perfect as an all-day vape or mixed with fruit flavors for a chilled twist. Formulated with high-quality menthol crystals and premium base liquids. 70/30 VG/PG ratio. Available in 0mg, 3mg, 6mg, and 12mg nicotine strengths.",
+    shortDesc: "Pure menthol blast, 70/30 VG/PG, 60ml bottle",
+    price: 17.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/e-liquid.png"]),
+    categorySlug: "e-liquids",
+    rating: 4.6,
+    reviewCount: 389,
+    stock: 250,
+    featured: false,
+    isBestSeller: true,
+    isNewArrival: false,
+    tags: JSON.stringify(["e-liquid", "menthol", "ice", "refreshing", "all-day vape"]),
+  },
+  {
+    name: "Blue Razz Explosion 100ml",
+    slug: "blue-razz-explosion-100ml",
+    description:
+      "Get ready for a flavor explosion with Blue Razz! This best-selling e-liquid combines sweet blue raspberry with a tangy sour kick that'll make your taste buds dance. The 100ml chubby gorilla bottle is perfect for heavy vapers, offering incredible value. 80/20 VG/PG ratio for maximum cloud production. Only available in 3mg nicotine. Made in an ISO-certified clean room facility.",
+    shortDesc: "Blue raspberry sour, 80/20 VG/PG, 100ml value size",
+    price: 24.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/e-liquid.png"]),
+    categorySlug: "e-liquids",
+    rating: 4.7,
+    reviewCount: 423,
+    stock: 180,
+    featured: true,
+    isBestSeller: false,
+    isNewArrival: true,
+    tags: JSON.stringify(["e-liquid", "blue razz", "sour", "100ml", "value", "80VG"]),
+  },
+  {
+    name: "Tropical Paradise Bundle 3x60ml",
+    slug: "tropical-paradise-bundle-3x60ml",
+    description:
+      "Can't decide on just one flavor? The Tropical Paradise Bundle gives you three 60ml bottles of our most popular tropical e-liquids: Mystic Mango, Pineapple Punch, and Coconut Breeze. Each bottle features the same premium 70/30 VG/PG formula with your choice of nicotine strength. Save 20% compared to buying individually. Perfect for trying new flavors or stocking up on your favorites.",
+    shortDesc: "3 tropical flavors, 3x60ml, save 20% bundle deal",
+    price: 49.99,
+    compareAtPrice: 59.97,
+    images: JSON.stringify(["/images/e-liquid.png"]),
+    categorySlug: "e-liquids",
+    rating: 4.9,
+    reviewCount: 198,
+    stock: 75,
+    featured: false,
+    isBestSeller: false,
+    isNewArrival: true,
+    tags: JSON.stringify(["e-liquid", "bundle", "tropical", "value pack", "3-pack"]),
+  },
+
+  // Disposables
+  {
+    name: "PuffBar 5000 Disposable",
+    slug: "puffbar-5000-disposable",
+    description:
+      "The PuffBar 5000 delivers an incredible 5000 puffs of smooth, flavorful vapor in a sleek disposable device. Pre-filled with 13ml of 5% nicotine salt e-liquid and powered by a 650mAh rechargeable battery via USB-C. Features a mesh coil for enhanced flavor production. Choose from over 20 delicious flavors including Blue Razz Ice, Watermelon Lush, and Strawberry Banana. No maintenance required — just vape and dispose.",
+    shortDesc: "5000 puffs, 13ml, 5% nic salt, rechargeable USB-C",
+    price: 14.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/disposable.png"]),
+    categorySlug: "disposables",
+    rating: 4.5,
+    reviewCount: 892,
+    stock: 500,
+    featured: true,
+    isBestSeller: true,
+    isNewArrival: false,
+    tags: JSON.stringify(["disposable", "5000 puffs", "rechargeable", "nicotine salt"]),
+  },
+  {
+    name: "Crystal Clear 6000 Puffs",
+    slug: "crystal-clear-6000-puffs",
+    description:
+      "See your e-liquid level at a glance with the Crystal Clear's transparent casing. This stylish disposable delivers up to 6000 puffs and features a unique dual mesh coil system for consistently rich flavor from the first puff to the last. Pre-filled with 15ml of premium 5% nicotine salt e-liquid. The 850mAh battery ensures reliable performance throughout. Available in 15+ vibrant colors and flavors.",
+    shortDesc: "6000 puffs, transparent design, dual mesh coil",
+    price: 18.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/disposable.png"]),
+    categorySlug: "disposables",
+    rating: 4.6,
+    reviewCount: 567,
+    stock: 350,
+    featured: true,
+    isBestSeller: false,
+    isNewArrival: true,
+    tags: JSON.stringify(["disposable", "6000 puffs", "transparent", "mesh coil"]),
+  },
+  {
+    name: "Funky Republic Ti7000",
+    slug: "funky-republic-ti7000",
+    description:
+      "The Funky Republic Ti7000 combines premium design with exceptional performance. Its smart LED display shows both e-liquid level and battery life at a glance. With 7000 puffs, a 17ml e-liquid capacity, and a 600mAh rechargeable battery, this disposable lasts longer than most. The Quaq tech mesh coil delivers consistently smooth flavor. ergonomic mouthpiece design for comfortable all-day use.",
+    shortDesc: "7000 puffs, LED display, Quaq mesh coil, 17ml",
+    price: 16.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/disposable.png"]),
+    categorySlug: "disposables",
+    rating: 4.7,
+    reviewCount: 734,
+    stock: 400,
+    featured: false,
+    isBestSeller: true,
+    isNewArrival: false,
+    tags: JSON.stringify(["disposable", "7000 puffs", "LED display", "Quaq tech"]),
+  },
+  {
+    name: "ElfBar BC5000 Ultra",
+    slug: "elfbar-bc5000-ultra",
+    description:
+      "The fan-favorite ElfBar BC5000 Ultra delivers up to 5000 puffs in a compact, pocket-friendly design. Featuring a 650mAh rechargeable battery, 13ml pre-filled e-liquid capacity, and dual mesh coil technology for enhanced flavor. The gradient colored body looks stunning and comes in 25+ flavors. USB-C fast charging means less downtime. 5% nicotine salt for a satisfying throat hit.",
+    shortDesc: "5000 puffs, dual mesh coil, 25+ flavors, USB-C",
+    price: 15.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/disposable.png"]),
+    categorySlug: "disposables",
+    rating: 4.4,
+    reviewCount: 1023,
+    stock: 600,
+    featured: false,
+    isBestSeller: false,
+    isNewArrival: true,
+    tags: JSON.stringify(["disposable", "elfbar", "5000 puffs", "gradient", "fast charge"]),
+  },
+
+  // Accessories
+  {
+    name: "Premium Coil Pack (5pc)",
+    slug: "premium-coil-pack-5pc",
+    description:
+      "Keep your tank performing at its best with our Premium Coil Pack. This 5-pack of replacement mesh coils is compatible with most sub-ohm tanks and delivers exceptional flavor and vapor production. Available in 0.15Ω (direct lung) and 0.3Ω (restricted lung) resistances. Each coil is rated for 40-80W and features organic cotton wicking for pure, clean flavor. Factory-sealed for freshness.",
+    shortDesc: "5-pack mesh coils, 0.15Ω or 0.3Ω, organic cotton",
+    price: 19.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/accessories.png"]),
+    categorySlug: "accessories",
+    rating: 4.6,
+    reviewCount: 456,
+    stock: 200,
+    featured: false,
+    isBestSeller: true,
+    isNewArrival: false,
+    tags: JSON.stringify(["coils", "replacement", "mesh coil", "sub-ohm", "5-pack"]),
+  },
+  {
+    name: "Vape Battery 3000mAh",
+    slug: "vape-battery-3000mah",
+    description:
+      "Power your mod with confidence using our high-drain 3000mAh 18650 lithium battery. Tested and rated for continuous discharge up to 30A, making it ideal for high-wattage vaping. Features built-in protections against overcharging, over-discharging, and short circuits. Flat top design compatible with most box mods. Each battery is individually tested and comes with a protective plastic case.",
+    shortDesc: "18650 3000mAh, 30A continuous discharge, protected",
+    price: 24.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/accessories.png"]),
+    categorySlug: "accessories",
+    rating: 4.8,
+    reviewCount: 234,
+    stock: 100,
+    featured: true,
+    isBestSeller: false,
+    isNewArrival: false,
+    tags: JSON.stringify(["battery", "18650", "3000mAh", "high-drain", "30A"]),
+  },
+  {
+    name: "Deluxe Carrying Case",
+    slug: "deluxe-carrying-case",
+    description:
+      "Protect your investment with our Deluxe Carrying Case. The hard-shell EVA exterior provides excellent drop protection, while the customizable foam interior molds to fit your specific device, bottles, and accessories. Features a secure zipper closure, mesh pocket for small items, and an elastic strap to hold your mod in place. Compact enough for a jacket pocket yet spacious enough for a full setup.",
+    shortDesc: "Hard-shell EVA, customizable foam, fits full setup",
+    price: 29.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/accessories.png"]),
+    categorySlug: "accessories",
+    rating: 4.3,
+    reviewCount: 145,
+    stock: 60,
+    featured: false,
+    isBestSeller: false,
+    isNewArrival: true,
+    tags: JSON.stringify(["case", "carrying", "EVA", "protection", "travel"]),
+  },
+  {
+    name: "USB-C Fast Charger",
+    slug: "usb-c-fast-charger",
+    description:
+      "Charge your vape batteries faster with our USB-C Fast Charger. Compatible with all USB-C chargeable devices, this charger supports up to 2A charging current for rapid battery replenishment. Features intelligent charging IC that automatically stops when batteries are full, preventing overcharging. The compact design plugs directly into any USB-C port or power adapter. LED indicator shows charging status.",
+    shortDesc: "USB-C 2A, smart charging IC, LED indicator",
+    price: 12.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/accessories.png"]),
+    categorySlug: "accessories",
+    rating: 4.4,
+    reviewCount: 321,
     stock: 150,
     featured: false,
-    isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "sunglasses",
-      "eyewear",
-      "aviator",
-      "polarized",
-      "uv-protection",
-    ]),
-  },
-
-  // Home & Kitchen
-  {
-    name: "BrewMaster Pro Coffee Maker",
-    slug: "brewmaster-pro-coffee-maker",
-    description:
-      "Start your mornings right with the BrewMaster Pro Coffee Maker. This programmable 12-cup coffee maker features a built-in grinder for the freshest taste, adjustable brew strength, and a thermal carafe that keeps coffee hot for up to 2 hours without a heating plate. The dual water window makes filling easy, and the auto-shutoff feature provides peace of mind. Compatible with both whole beans and pre-ground coffee.",
-    shortDesc: "Built-in grinder, 12-cup thermal carafe, programmable",
-    price: 199.99,
-    compareAtPrice: 249.99,
-    images: JSON.stringify(["/images/coffee-maker.png"]),
-    categorySlug: "home-kitchen",
-    rating: 4.5,
-    reviewCount: 287,
-    stock: 55,
-    featured: true,
     isBestSeller: true,
     isNewArrival: false,
-    tags: JSON.stringify([
-      "coffee",
-      "coffee-maker",
-      "kitchen",
-      "appliance",
-      "grinder",
-    ]),
+    tags: JSON.stringify(["charger", "USB-C", "fast charging", "smart IC", "2A"]),
   },
+
+  // CBD Vapes
   {
-    name: "LumiDesk LED Desk Lamp",
-    slug: "lumidesk-led-desk-lamp",
+    name: "Calm CBD Vape Pen 500mg",
+    slug: "calm-cbd-vape-pen-500mg",
     description:
-      "Illuminate your workspace with the LumiDesk LED Desk Lamp. Featuring 5 color temperature modes (2700K-6500K) and 10 brightness levels, this lamp adapts to any task. The flexible gooseneck allows precise positioning, while the built-in USB charging port keeps your devices powered. The sleek, minimalist design complements any desk setup. Eye-care technology reduces flicker and blue light for comfortable extended use.",
-    shortDesc: "5 color temps, 10 brightness levels, USB charging port",
-    price: 89.99,
+      "Find your calm with our premium CBD Vape Pen. Each disposable pen contains 500mg of broad-spectrum CBD extract derived from organically grown US hemp. The natural terpene blend delivers a smooth, earthy flavor with subtle botanical notes. No THC, no fillers — just pure CBD goodness. Draws approximately 300 puffs. Lab-tested with Certificate of Analysis available. Compact and discreet for on-the-go wellness.",
+    shortDesc: "500mg broad-spectrum CBD, 0% THC, 300 puffs",
+    price: 34.99,
     compareAtPrice: null,
-    images: JSON.stringify(["/images/desk-lamp.png"]),
-    categorySlug: "home-kitchen",
-    rating: 4.4,
-    reviewCount: 134,
+    images: JSON.stringify(["/images/cbd-vape.png"]),
+    categorySlug: "cbd-vapes",
+    rating: 4.7,
+    reviewCount: 189,
     stock: 80,
     featured: true,
     isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "lamp",
-      "desk-lamp",
-      "led",
-      "lighting",
-      "office",
-      "eye-care",
-    ]),
+    isNewArrival: false,
+    tags: JSON.stringify(["CBD", "broad-spectrum", "wellness", "disposable", "0% THC"]),
   },
   {
-    name: "Smart Home Hub",
-    slug: "smart-home-hub",
+    name: "Pure CBD E-Liquid 1000mg 30ml",
+    slug: "pure-cbd-e-liquid-1000mg-30ml",
     description:
-      "Take control of your smart home with this powerful Smart Home Hub. Compatible with over 5,000 smart devices across 100+ brands including Philips Hue, Nest, Ring, and more. Features built-in Zigbee, Z-Wave, and Wi-Fi for seamless connectivity. The intuitive app and voice control compatibility with Alexa and Google Assistant make managing your home effortless. Set up automations, routines, and scenes with just a few taps.",
-    shortDesc: "Zigbee, Z-Wave, Wi-Fi hub, 5000+ device compatibility",
-    price: 149.99,
+      "Our highest potency CBD e-liquid, packed with 1000mg of full-spectrum CBD in every 30ml bottle. Formulated with MCT oil as the carrier for maximum CBD absorption. The natural hemp flavor is smooth and clean. 50/50 VG/PG ratio works perfectly in any tank or pod system. Third-party lab tested for potency and purity. Available in Natural, Mint, and Lavender flavors. Zero THC.",
+    shortDesc: "1000mg full-spectrum CBD, 30ml, MCT carrier oil",
+    price: 44.99,
     compareAtPrice: null,
-    images: JSON.stringify(["/images/desk-lamp.png"]),
-    categorySlug: "home-kitchen",
-    rating: 4.3,
-    reviewCount: 98,
-    stock: 40,
+    images: JSON.stringify(["/images/cbd-vape.png"]),
+    categorySlug: "cbd-vapes",
+    rating: 4.8,
+    reviewCount: 276,
+    stock: 60,
     featured: false,
     isBestSeller: true,
     isNewArrival: false,
-    tags: JSON.stringify([
-      "smart-home",
-      "hub",
-      "automation",
-      "zigbee",
-      "z-wave",
-      "iot",
-    ]),
+    tags: JSON.stringify(["CBD", "full-spectrum", "1000mg", "MCT oil", "lab tested"]),
   },
   {
-    name: "Ceramic Plant Pot Set",
-    slug: "ceramic-plant-pot-set",
+    name: "Sleep Well CBD Disposable",
+    slug: "sleep-well-cbd-disposable",
     description:
-      "Bring nature indoors with this elegant Ceramic Plant Pot Set. Includes 3 pots in graduated sizes (4\", 6\", and 8\" diameter) with matching saucers. Made from premium ceramic with a matte finish and drainage holes to promote healthy plant growth. The modern minimalist design suits any interior style, from bohemian to contemporary. Each pot is hand-finished for a unique touch.",
-    shortDesc: "Set of 3 ceramic pots, drainage holes, modern design",
-    price: 45.99,
-    compareAtPrice: null,
-    images: JSON.stringify(["/images/coffee-maker.png"]),
-    categorySlug: "home-kitchen",
-    rating: 4.6,
-    reviewCount: 72,
-    stock: 100,
-    featured: false,
-    isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "planter",
-      "pot",
-      "ceramic",
-      "home-decor",
-      "garden",
-      "indoor",
-    ]),
-  },
-
-  // Sports & Outdoors
-  {
-    name: "FlexMat Premium Yoga Mat",
-    slug: "flexmat-premium-yoga-mat",
-    description:
-      "Elevate your practice with the FlexMat Premium Yoga Mat. Made from eco-friendly TPE material, this 6mm thick mat provides exceptional cushioning and joint protection. The dual-layer non-slip surface ensures stability in every pose, from downward dog to handstand. Features alignment lines to help perfect your form. Includes a carrying strap for easy transport. Free from PVC, latex, and harmful chemicals.",
-    shortDesc: "6mm TPE, non-slip, alignment lines, eco-friendly",
-    price: 59.99,
-    compareAtPrice: 79.99,
-    images: JSON.stringify(["/images/yoga-mat.png"]),
-    categorySlug: "sports-outdoors",
-    rating: 4.7,
-    reviewCount: 203,
-    stock: 130,
-    featured: true,
-    isBestSeller: true,
-    isNewArrival: false,
-    tags: JSON.stringify([
-      "yoga",
-      "mat",
-      "fitness",
-      "exercise",
-      "eco-friendly",
-      "non-slip",
-    ]),
-  },
-  {
-    name: "Pro Basketball Official",
-    slug: "pro-basketball-official",
-    description:
-      "Play like the pros with the Pro Basketball Official. This official-size and weight basketball (size 7, 29.5\") features a premium composite leather cover for superior grip and durability. The deep channel design enhances ball control, while the butyl bladder provides excellent air retention. Suitable for indoor and outdoor play. Meets all official league specifications.",
-    shortDesc: "Official size 7, composite leather, indoor/outdoor",
+      "Drift off naturally with our Sleep Well CBD Disposable. Infused with 400mg CBD plus added melatonin, chamomile extract, and lavender terpenes specifically chosen to promote relaxation and restful sleep. The draw-activated device requires no buttons or settings — simply inhale 15-20 minutes before bed. Each pen provides approximately 250 puffs. Non-habit forming and drug-free alternative for better sleep.",
+    shortDesc: "400mg CBD + melatonin, chamomile, lavender, sleep aid",
     price: 39.99,
     compareAtPrice: null,
-    images: JSON.stringify(["/images/yoga-mat.png"]),
-    categorySlug: "sports-outdoors",
-    rating: 4.3,
-    reviewCount: 88,
-    stock: 90,
-    featured: false,
-    isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "basketball",
-      "sports",
-      "ball",
-      "indoor",
-      "outdoor",
-      "official",
-    ]),
-  },
-  {
-    name: "TrailBlaze Hiking Boots",
-    slug: "trailblaze-hiking-boots",
-    description:
-      "Conquer any trail with the TrailBlaze Hiking Boots. Built with a waterproof nubuck leather and mesh upper, these boots keep your feet dry in all conditions. The Vibram outsole provides exceptional traction on varied terrain, while the EVA midsole absorbs shock for all-day comfort. Features a padded collar and tongue, rustproof hardware, and a gusseted tongue to keep debris out. Available in men's and women's sizes.",
-    shortDesc: "Waterproof, Vibram outsole, EVA midsole, nubuck leather",
-    price: 179.99,
-    compareAtPrice: 219.99,
-    images: JSON.stringify(["/images/sneakers.png"]),
-    categorySlug: "sports-outdoors",
+    images: JSON.stringify(["/images/cbd-vape.png"]),
+    categorySlug: "cbd-vapes",
     rating: 4.5,
-    reviewCount: 112,
-    stock: 45,
-    featured: true,
-    isBestSeller: false,
-    isNewArrival: false,
-    tags: JSON.stringify([
-      "boots",
-      "hiking",
-      "outdoor",
-      "waterproof",
-      "trail",
-      "footwear",
-    ]),
-  },
-  {
-    name: "Fitness Tracker Band",
-    slug: "fitness-tracker-band",
-    description:
-      "Track your health and fitness goals with the sleek Fitness Tracker Band. Features continuous heart rate monitoring, sleep tracking, SpO2 measurement, and 20+ exercise modes. The 0.96-inch color display shows notifications, calls, and messages from your smartphone. With a lightweight, sweat-proof design and 14-day battery life, it's the perfect companion for your active lifestyle. Water-resistant to 50 meters.",
-    shortDesc: "Heart rate, sleep tracking, 14-day battery, 50m waterproof",
-    price: 69.99,
-    compareAtPrice: null,
-    images: JSON.stringify(["/images/watch.png"]),
-    categorySlug: "sports-outdoors",
-    rating: 4.1,
-    reviewCount: 321,
-    stock: 200,
-    featured: false,
-    isBestSeller: true,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "fitness",
-      "tracker",
-      "band",
-      "wearable",
-      "heart-rate",
-      "health",
-    ]),
-  },
-
-  // Beauty & Care
-  {
-    name: "GlowSkin Luxury Set",
-    slug: "glowskin-luxury-set",
-    description:
-      "Pamper your skin with the GlowSkin Luxury Set, a complete skincare routine in one box. Includes a gentle cleanser (150ml), hydrating toner (150ml), vitamin C serum (30ml), moisturizing cream (50ml), and SPF 50 sunscreen (50ml). Formulated with premium ingredients including hyaluronic acid, niacinamide, and retinol. Suitable for all skin types. Cruelty-free and dermatologist tested.",
-    shortDesc: "5-piece skincare set, vitamin C, hyaluronic acid, SPF 50",
-    price: 89.99,
-    compareAtPrice: 119.99,
-    images: JSON.stringify(["/images/skincare.png"]),
-    categorySlug: "beauty-care",
-    rating: 4.8,
-    reviewCount: 267,
-    stock: 75,
-    featured: true,
-    isBestSeller: true,
-    isNewArrival: false,
-    tags: JSON.stringify([
-      "skincare",
-      "beauty",
-      "serum",
-      "moisturizer",
-      "cruelty-free",
-    ]),
-  },
-  {
-    name: "Organic Face Serum",
-    slug: "organic-face-serum",
-    description:
-      "Rejuvenate your skin with our Organic Face Serum. This lightweight, fast-absorbing serum is packed with organic rosehip oil, vitamin E, and sea buckthorn extract. Helps reduce the appearance of fine lines, dark spots, and uneven skin tone. The dropper bottle ensures precise application. 100% organic, vegan, and free from parabens, sulfates, and synthetic fragrances. Suitable for sensitive skin.",
-    shortDesc: "Organic rosehip oil, vitamin E, vegan, paraben-free",
-    price: 49.99,
-    compareAtPrice: null,
-    images: JSON.stringify(["/images/skincare.png"]),
-    categorySlug: "beauty-care",
-    rating: 4.5,
-    reviewCount: 143,
-    stock: 110,
-    featured: false,
-    isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "serum",
-      "organic",
-      "vegan",
-      "skincare",
-      "face",
-      "natural",
-    ]),
-  },
-  {
-    name: "Professional Hair Dryer",
-    slug: "professional-hair-dryer",
-    description:
-      "Achieve salon-quality results at home with the Professional Hair Dryer. Features a powerful 1875W motor with ionic technology for fast drying and frizz-free shine. Three heat settings and two speed settings plus a cool shot button give you complete styling control. Includes a concentrator nozzle and diffuser attachment. The lightweight ergonomic design reduces arm fatigue during use.",
-    shortDesc: "1875W, ionic technology, 3 heat settings, diffuser included",
-    price: 129.99,
-    compareAtPrice: null,
-    images: JSON.stringify(["/images/skincare.png"]),
-    categorySlug: "beauty-care",
-    rating: 4.4,
-    reviewCount: 89,
+    reviewCount: 134,
     stock: 50,
-    featured: true,
+    featured: false,
     isBestSeller: false,
-    isNewArrival: false,
-    tags: JSON.stringify([
-      "hair-dryer",
-      "haircare",
-      "styling",
-      "ionic",
-      "salon",
-    ]),
+    isNewArrival: true,
+    tags: JSON.stringify(["CBD", "sleep", "melatonin", "chamomile", "lavender", "wellness"]),
   },
   {
-    name: "Aromatherapy Diffuser",
-    slug: "aromatherapy-diffuser",
+    name: "Full Spectrum CBD Pod 2-Pack",
+    slug: "full-spectrum-cbd-pod-2-pack",
     description:
-      "Create a soothing atmosphere with the Aromatherapy Diffuser. This ultrasonic essential oil diffuser features a beautiful handcrafted wood-grain design and soft LED mood lighting with 7 color options. The 300ml tank provides up to 10 hours of continuous mist, and the auto-shutoff feature activates when the water level is low. Whisper-quiet operation (under 26dB) makes it perfect for bedrooms, offices, and yoga studios.",
-    shortDesc: "300ml, 10hr runtime, 7-color LED, whisper-quiet",
-    price: 39.99,
-    compareAtPrice: 54.99,
-    images: JSON.stringify(["/images/desk-lamp.png"]),
-    categorySlug: "beauty-care",
+      "Compatible with most open-pod systems, our Full Spectrum CBD Pods make it easy to get your daily CBD. Each 2-pack contains two 1.5ml pods with 250mg of full-spectrum CBD per pod (500mg total). The 1.2Ω ceramic coil ensures consistent flavor and smooth vapor production. Features a natural hemp flavor with subtle earthy undertones. Third-party tested, GMP certified, and made from US-grown hemp.",
+    shortDesc: "2-pack, 250mg CBD per pod, ceramic coil, open-pod compatible",
+    price: 29.99,
+    compareAtPrice: null,
+    images: JSON.stringify(["/images/cbd-vape.png"]),
+    categorySlug: "cbd-vapes",
     rating: 4.6,
-    reviewCount: 198,
-    stock: 160,
-    featured: false,
-    isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "diffuser",
-      "aromatherapy",
-      "essential-oil",
-      "wellness",
-      "relaxation",
-    ]),
-  },
-
-  // Books & Media
-  {
-    name: "The Art of Programming",
-    slug: "the-art-of-programming",
-    description:
-      "Master the craft of software development with 'The Art of Programming'. This comprehensive 800-page guide covers algorithms, data structures, design patterns, and best practices used by top engineers at leading tech companies. Packed with real-world examples, coding exercises, and interview preparation tips. Written in clear, accessible language suitable for both beginners and experienced developers looking to level up.",
-    shortDesc:
-      "800-page guide, algorithms, data structures, design patterns",
-    price: 34.99,
-    compareAtPrice: null,
-    images: JSON.stringify(["/images/book-set.png"]),
-    categorySlug: "books-media",
-    rating: 4.9,
-    reviewCount: 412,
-    stock: 300,
-    featured: false,
-    isBestSeller: true,
-    isNewArrival: false,
-    tags: JSON.stringify([
-      "book",
-      "programming",
-      "computer-science",
-      "algorithms",
-      "education",
-    ]),
-  },
-  {
-    name: "Mindful Living Guide",
-    slug: "mindful-living-guide",
-    description:
-      "Discover inner peace and balance with the Mindful Living Guide. This beautifully illustrated book offers practical mindfulness techniques, meditation exercises, and journaling prompts for everyday well-being. Learn how to reduce stress, improve focus, and cultivate gratitude in your daily life. Features contributions from psychologists, yoga instructors, and meditation teachers. Includes a 30-day mindfulness challenge.",
-    shortDesc:
-      "Mindfulness techniques, meditation, journaling prompts, 30-day challenge",
-    price: 24.99,
-    compareAtPrice: null,
-    images: JSON.stringify(["/images/book-set.png"]),
-    categorySlug: "books-media",
-    rating: 4.6,
-    reviewCount: 175,
-    stock: 250,
-    featured: false,
-    isBestSeller: false,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "book",
-      "mindfulness",
-      "meditation",
-      "wellness",
-      "self-help",
-    ]),
-  },
-  {
-    name: "World Atlas Collector's Edition",
-    slug: "world-atlas-collectors-edition",
-    description:
-      "Explore the world from your coffee table with this stunning World Atlas Collector's Edition. Featuring over 200 detailed maps, 500+ breathtaking photographs, and fascinating cultural insights from every corner of the globe. Printed on premium glossy paper with a luxurious leather-bound cover. Each continent receives in-depth coverage including geography, history, and culture. A perfect gift for travel enthusiasts and curious minds.",
-    shortDesc:
-      "200+ maps, 500+ photos, leather-bound, premium paper",
-    price: 49.99,
-    compareAtPrice: null,
-    images: JSON.stringify(["/images/book-set.png"]),
-    categorySlug: "books-media",
-    rating: 4.8,
-    reviewCount: 63,
-    stock: 40,
+    reviewCount: 98,
+    stock: 70,
     featured: true,
     isBestSeller: false,
     isNewArrival: false,
-    tags: JSON.stringify([
-      "book",
-      "atlas",
-      "geography",
-      "travel",
-      "collector",
-      "gift",
-    ]),
-  },
-  {
-    name: "Kids Learning Robot",
-    slug: "kids-learning-robot",
-    description:
-      "Make learning fun with the Kids Learning Robot, an interactive educational companion for children ages 4-10. This adorable robot teaches coding basics, math, spelling, and science through engaging games and activities. Features voice interaction, touch sensors, LED facial expressions, and a built-in story reader. Connects to a companion app for additional content and progress tracking. Durable, child-safe construction with rounded edges.",
-    shortDesc:
-      "Interactive STEM learning, voice interaction, app-connected, ages 4-10",
-    price: 59.99,
-    compareAtPrice: 79.99,
-    images: JSON.stringify(["/images/toy-robot.png"]),
-    categorySlug: "books-media",
-    rating: 4.7,
-    reviewCount: 234,
-    stock: 65,
-    featured: true,
-    isBestSeller: true,
-    isNewArrival: true,
-    tags: JSON.stringify([
-      "toy",
-      "robot",
-      "educational",
-      "STEM",
-      "kids",
-      "learning",
-    ]),
+    tags: JSON.stringify(["CBD", "pod", "full-spectrum", "ceramic coil", "GMP"]),
   },
 ];
 
 const reviews = [
-  {
-    productSlug: "probook-ultra-15-laptop",
-    rating: 5,
-    author: "Alex M.",
-    comment:
-      "Absolutely incredible laptop! The 4K OLED display is stunning and the performance is top-notch. Handles everything I throw at it without breaking a sweat.",
-  },
-  {
-    productSlug: "probook-ultra-15-laptop",
-    rating: 4,
-    author: "Sarah K.",
-    comment:
-      "Great laptop overall. Build quality is excellent and battery life is decent. Only wish it had a slightly larger trackpad.",
-  },
-  {
-    productSlug: "soundwave-pro-headphones",
-    rating: 5,
-    author: "Mike T.",
-    comment:
-      "Best noise-cancelling headphones I've ever owned. The sound quality is phenomenal and they're incredibly comfortable for long listening sessions.",
-  },
-  {
-    productSlug: "soundwave-pro-headphones",
-    rating: 5,
-    author: "Emma W.",
-    comment:
-      "These headphones are a game-changer for my commute. The ANC is incredible and the battery lasts forever. Worth every penny!",
-  },
-  {
-    productSlug: "galaxy-nova-x-smartphone",
-    rating: 4,
-    author: "James L.",
-    comment:
-      "The camera on this phone is unbelievable. Night mode shots look like they were taken with a professional camera. Very happy with my purchase.",
-  },
-  {
-    productSlug: "urban-runner-pro-sneakers",
-    rating: 5,
-    author: "Sarah K.",
-    comment:
-      "Most comfortable sneakers I've ever worn. They look great with everything and the cushioning is perfect for all-day walking.",
-  },
-  {
-    productSlug: "chronos-elite-smartwatch",
-    rating: 4,
-    author: "Alex M.",
-    comment:
-      "Beautiful smartwatch with a premium feel. The health tracking features are comprehensive and the battery easily lasts a full week.",
-  },
-  {
-    productSlug: "brewmaster-pro-coffee-maker",
-    rating: 5,
-    author: "Emma W.",
-    comment:
-      "This coffee maker has transformed my mornings! The built-in grinder makes such a difference in flavor. The thermal carafe keeps coffee hot for hours.",
-  },
-  {
-    productSlug: "brewmaster-pro-coffee-maker",
-    rating: 4,
-    author: "Mike T.",
-    comment:
-      "Excellent coffee maker for the price. The programmable features are convenient and the brew strength selector is a nice touch.",
-  },
-  {
-    productSlug: "flexmat-premium-yoga-mat",
-    rating: 5,
-    author: "James L.",
-    comment:
-      "Love this yoga mat! The alignment lines really help with my practice. Great grip and the perfect amount of cushioning.",
-  },
-  {
-    productSlug: "glowskin-luxury-set",
-    rating: 5,
-    author: "Emma W.",
-    comment:
-      "My skin has never looked better! This set has everything you need for a complete skincare routine. The vitamin C serum is especially amazing.",
-  },
-  {
-    productSlug: "glowskin-luxury-set",
-    rating: 4,
-    author: "Sarah K.",
-    comment:
-      "Great value for a complete skincare set. All products feel high-quality and my skin feels nourished after just two weeks of use.",
-  },
-  {
-    productSlug: "the-art-of-programming",
-    rating: 5,
-    author: "Mike T.",
-    comment:
-      "This is the best programming book I've ever read. Clear explanations, great examples, and the interview prep section helped me land my dream job!",
-  },
-  {
-    productSlug: "kids-learning-robot",
-    rating: 5,
-    author: "Sarah K.",
-    comment:
-      "My 6-year-old is obsessed with this robot! She's learning coding basics without even realizing it. The interactive games keep her engaged for hours.",
-  },
-  {
-    productSlug: "trailblaze-hiking-boots",
-    rating: 4,
-    author: "James L.",
-    comment:
-      "These boots are waterproof as advertised. Survived a rainy hike through mud and streams with completely dry feet. Excellent traction too.",
-  },
+  // Box Mod reviews
+  { productSlug: "thunderstorm-200w-box-mod", rating: 5, author: "Mike T.", comment: "This mod is an absolute beast. The TC mode is spot-on and the battery life is incredible. Best box mod I've owned." },
+  { productSlug: "thunderstorm-200w-box-mod", rating: 4, author: "Alex R.", comment: "Great build quality and the screen is easy to read. Only wish it came with a carrying case." },
+  { productSlug: "cloudrider-pro-vape-kit", rating: 5, author: "Jordan K.", comment: "Perfect starter kit for anyone getting into sub-ohm vaping. The included tank is excellent." },
+  { productSlug: "inferno-dual-battery-mod", rating: 4, author: "Chris P.", comment: "The touchscreen is responsive and the 230W is more than enough. Solid mod for the price." },
+  { productSlug: "vortexx-150w-tc-mod", rating: 5, author: "Sam W.", comment: "Incredibly compact for a 150W mod. Fits in my pocket and still delivers clouds." },
+
+  // Pod System reviews
+  { productSlug: "slimpod-ultra-pod-kit", rating: 5, author: "Jamie L.", comment: "Best pod system I've ever used. The flavor is amazing and battery lasts me 2 full days." },
+  { productSlug: "slimpod-ultra-pod-kit", rating: 5, author: "Taylor S.", comment: "Switched from a box mod to this for convenience. Honestly, the vapor production is impressive for such a small device." },
+  { productSlug: "nanopuff-closed-pod-system", rating: 4, author: "Morgan R.", comment: "Super easy to use. Great for beginners. The mango flavor is delicious." },
+  { productSlug: "airflow-open-pod-device", rating: 5, author: "Casey B.", comment: "Love the adjustable airflow! Can go from tight MTL to a looser draw. Refilling is easy too." },
+  { productSlug: "stealthpod-mini-kit", rating: 4, author: "Riley N.", comment: "So tiny I forget it's in my pocket. Perfect for nights out. Flavor is decent for the size." },
+
+  // E-Liquid reviews
+  { productSlug: "mystic-mango-e-liquid-60ml", rating: 5, author: "Drew M.", comment: "This is hands down the best mango vape juice I've tried. The coconut undertone makes it special." },
+  { productSlug: "mystic-mango-e-liquid-60ml", rating: 5, author: "Quinn H.", comment: "Ordered 3 more bottles. It's that good. Perfect all-day vape for me." },
+  { productSlug: "arctic-ice-menthol-60ml", rating: 5, author: "Avery F.", comment: "If you love menthol, this is THE juice. Clean, icy, and refreshing. Great cloud production too." },
+  { productSlug: "blue-razz-explosion-100ml", rating: 4, author: "Blake G.", comment: "The sour kick is addictive. 100ml at this price is unbeatable value." },
+  { productSlug: "tropical-paradise-bundle-3x60ml", rating: 5, author: "Peyton J.", comment: "All three flavors are fantastic. The bundle deal saved me a lot. Will buy again." },
+
+  // Disposable reviews
+  { productSlug: "puffbar-5000-disposable", rating: 5, author: "Charlie D.", comment: "These things last forever! The Blue Razz Ice flavor is my go-to. And being rechargeable is a game changer." },
+  { productSlug: "puffbar-5000-disposable", rating: 4, author: "Dakota W.", comment: "Great value and tons of flavor options. Wish the battery was a bit bigger but the USB-C charging helps." },
+  { productSlug: "crystal-clear-6000-puffs", rating: 5, author: "Emery S.", comment: "Love seeing the juice level! No more guessing when it's about to run out. Great flavors too." },
+  { productSlug: "funky-republic-ti7000", rating: 5, author: "Finley C.", comment: "The LED display is so convenient. 7000 puffs is no joke — these last me almost 2 weeks." },
+  { productSlug: "elfbar-bc5000-ultra", rating: 4, author: "Harper T.", comment: "Classic for a reason. Consistent flavor, reliable, and the gradient colors look cool." },
+
+  // Accessory reviews
+  { productSlug: "premium-coil-pack-5pc", rating: 5, author: "Indigo P.", comment: "These mesh coils are fantastic. Flavor is rich and they last a good 2-3 weeks each." },
+  { productSlug: "vape-battery-3000mah", rating: 5, author: "Jules V.", comment: "Reliable batteries that hold their charge well. The 30A discharge handles my 200W mod easily." },
+  { productSlug: "deluxe-carrying-case", rating: 4, author: "Kai R.", comment: "Fits my mod, 2 bottles, and spare coils perfectly. Great build quality for the price." },
+  { productSlug: "usb-c-fast-charger", rating: 5, author: "Logan A.", comment: "Charges my batteries in half the time of my old charger. The smart cutoff gives me peace of mind." },
+
+  // CBD Vape reviews
+  { productSlug: "calm-cbd-vape-pen-500mg", rating: 5, author: "Marley K.", comment: "Really helps with my anxiety. The natural hemp flavor is pleasant and not harsh at all." },
+  { productSlug: "pure-cbd-e-liquid-1000mg-30ml", rating: 5, author: "Nova E.", comment: "High potency and it works. I use this in my pod system and the effects are noticeable within minutes." },
+  { productSlug: "sleep-well-cbd-disposable", rating: 4, author: "Oakley B.", comment: "The lavender chamomile blend is so relaxing. I've been sleeping much better since I started using this." },
+  { productSlug: "full-spectrum-cbd-pod-2-pack", rating: 5, author: "Parker L.", comment: "Convenient way to get my daily CBD. Pods fit perfectly in my SlimPod. Great value too." },
 ];
 
 export async function POST() {
   try {
-    // Clear existing data in reverse dependency order
+    // Clear existing data
     await db.orderItem.deleteMany();
     await db.order.deleteMany();
     await db.cartItem.deleteMany();
@@ -771,63 +550,47 @@ export async function POST() {
     await db.product.deleteMany();
     await db.category.deleteMany();
 
-    // Seed categories
+    // Create categories
+    const createdCategories: Record<string, string> = {};
     for (const cat of categories) {
-      await db.category.upsert({
-        where: { slug: cat.slug },
-        update: cat,
-        create: cat,
-      });
+      const created = await db.category.create({ data: cat });
+      createdCategories[cat.slug] = created.id;
     }
 
-    // Seed products
-    for (const prod of products) {
-      const category = await db.category.findUnique({
-        where: { slug: prod.categorySlug },
-      });
-      if (!category) continue;
-
-      const { categorySlug, ...productData } = prod;
-      await db.product.upsert({
-        where: { slug: prod.slug },
-        update: productData,
-        create: {
-          ...productData,
-          categoryId: category.id,
-        },
-      });
-    }
-
-    // Seed reviews
-    for (const review of reviews) {
-      const product = await db.product.findUnique({
-        where: { slug: review.productSlug },
-      });
-      if (!product) continue;
-
-      const { productSlug, ...reviewData } = review;
-      await db.review.create({
+    // Create products
+    for (const product of products) {
+      const { categorySlug, ...productData } = product;
+      await db.product.create({
         data: {
-          ...reviewData,
-          productId: product.id,
+          ...productData,
+          categoryId: createdCategories[categorySlug],
         },
       });
     }
 
-    const categoryCount = await db.category.count();
-    const productCount = await db.product.count();
-    const reviewCount = await db.review.count();
+    // Create reviews
+    const allProducts = await db.product.findMany({
+      select: { id: true, slug: true },
+    });
+    const productMap = new Map(allProducts.map((p) => [p.slug, p.id]));
+
+    for (const review of reviews) {
+      const productId = productMap.get(review.productSlug);
+      if (productId) {
+        const { productSlug, ...reviewData } = review;
+        await db.review.create({
+          data: { ...reviewData, productId },
+        });
+      }
+    }
 
     return NextResponse.json({
-      success: true,
-      categories: categoryCount,
-      products: productCount,
-      reviews: reviewCount,
+      message: "Database seeded successfully with vape products",
     });
   } catch (error) {
     console.error("Seed error:", error);
     return NextResponse.json(
-      { success: false, error: "Failed to seed database" },
+      { error: "Failed to seed database" },
       { status: 500 }
     );
   }

@@ -49,7 +49,7 @@ function SidebarNav({
       <div className="flex items-center gap-2 px-4 py-5">
         <Store className="size-6 text-foreground" />
         <span className="text-lg font-bold tracking-tight text-foreground">
-          Z Shop Admin
+          Z Vape Admin
         </span>
       </div>
       <Separator />
