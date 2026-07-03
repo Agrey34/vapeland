@@ -10,6 +10,7 @@ import {
   deleteAdminCategory,
   type AdminCategory,
 } from "@/lib/admin-api";
+import { useShopStore } from "@/store/shop-store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,6 +36,11 @@ import CategoryFormDialog from "./CategoryFormDialog";
 
 export default function CategoryManager() {
   const queryClient = useQueryClient();
+  const { currentUser } = useShopStore();
+  const permissions = currentUser?.permissions ?? [];
+  const canCreate = permissions.includes("categories:create");
+  const canEdit = permissions.includes("categories:edit");
+  const canDelete = permissions.includes("categories:delete");
   const [formOpen, setFormOpen] = useState(false);
   const [editCategory, setEditCategory] = useState<AdminCategory | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminCategory | null>(null);
@@ -71,6 +77,7 @@ export default function CategoryManager() {
             Manage your product categories
           </p>
         </div>
+        {canCreate && (
         <Button
           onClick={() => {
             setEditCategory(null);
@@ -80,6 +87,7 @@ export default function CategoryManager() {
           <Plus className="mr-2 size-4" />
           Add Category
         </Button>
+        )}
       </div>
 
       {/* Table */}
@@ -132,6 +140,7 @@ export default function CategoryManager() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
+                        {canEdit && (
                         <Button
                           variant="ghost"
                           size="icon"
@@ -144,6 +153,8 @@ export default function CategoryManager() {
                           <Pencil className="size-4" />
                           <span className="sr-only">Edit</span>
                         </Button>
+                        )}
+                        {canDelete && (
                         <Button
                           variant="ghost"
                           size="icon"
@@ -154,6 +165,7 @@ export default function CategoryManager() {
                           <Trash2 className="size-4" />
                           <span className="sr-only">Delete</span>
                         </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

@@ -13,6 +13,7 @@ import {
   type AdminReview,
   type AdminProduct,
 } from "@/lib/admin-api";
+import { useShopStore } from "@/store/shop-store";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -60,6 +61,9 @@ function StarRating({ rating }: { rating: number }) {
 
 export default function ReviewManager() {
   const queryClient = useQueryClient();
+  const { currentUser } = useShopStore();
+  const permissions = currentUser?.permissions ?? [];
+  const canDelete = permissions.includes("reviews:delete");
   const [productId, setProductId] = useState("");
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<AdminReview | null>(null);
@@ -181,6 +185,7 @@ export default function ReviewManager() {
                       {format(new Date(review.createdAt), "MMM d, yyyy")}
                     </TableCell>
                     <TableCell className="text-right">
+                      {canDelete && (
                       <Button
                         variant="ghost"
                         size="icon"
@@ -190,6 +195,7 @@ export default function ReviewManager() {
                         <Trash2 className="size-4" />
                         <span className="sr-only">Delete</span>
                       </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.orders.view]);
+    if (auth.error) return auth.error;
+
     const { id } = await params;
     const order = await db.order.findUnique({
       where: { id },
@@ -31,6 +36,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.orders.edit]);
+    if (auth.error) return auth.error;
+
     const { id } = await params;
     const body = await request.json();
     const { status, paymentStatus } = body;

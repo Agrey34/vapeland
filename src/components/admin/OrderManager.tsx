@@ -19,6 +19,7 @@ import {
   updateAdminOrder,
   type AdminOrder,
 } from "@/lib/admin-api";
+import { useShopStore } from "@/store/shop-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -104,6 +105,9 @@ function OrderDetailDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const queryClient = useQueryClient();
+  const { currentUser } = useShopStore();
+  const permissions = currentUser?.permissions ?? [];
+  const canEdit = permissions.includes("orders:edit");
   const [newStatus, setNewStatus] = useState(order?.status ?? "pending");
   const [newPaymentStatus, setNewPaymentStatus] = useState(
     order?.paymentStatus ?? "pending"
@@ -155,6 +159,7 @@ function OrderDetailDialog({
         </DialogHeader>
 
         {/* Status & Payment Updates */}
+        {canEdit && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label className="text-sm font-medium">Order Status</label>
@@ -186,7 +191,9 @@ function OrderDetailDialog({
             </Select>
           </div>
         </div>
+        )}
 
+        {canEdit && (
         <DialogFooter>
           <Button
             onClick={handleUpdate}
@@ -195,6 +202,7 @@ function OrderDetailDialog({
             {updateMutation.isPending ? "Updating..." : "Update Status"}
           </Button>
         </DialogFooter>
+        )}
 
         <Separator />
 

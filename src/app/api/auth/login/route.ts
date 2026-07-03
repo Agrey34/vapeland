@@ -1,0 +1,67 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { verifyPassword, generateToken } from "@/lib/auth";
+import { getPermissionsForRole } from "@/lib/rbac";
+
+export async function POST(request: NextRequest) {
+  try {
+    const { email, password } = await request.json();
+
+    if (!email || !password) {
+      return NextResponse.json(
+        { error: "Email and password are required" },
+        { status: 400 }
+      );
+    }
+
+    const user = await db.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 401 }
+      );
+    }
+
+    if (!verifyPassword(password, user.password)) {
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 401 }
+      );
+    }
+
+    if (!user.active) {
+      return NextResponse.json(
+        { error: "Account is deactivated. Contact an administrator." },
+        { status: 403 }
+      );
+    }
+
+    const token = generateToken();
+    await db.user.update({
+      where: { id: user.id },
+      data: { token },
+    });
+
+    const permissions = getPermissionsForRole(user.role as "super_admin" | "admin" | "editor" | "viewer");
+
+    return NextResponse.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        permissions,
+      },
+      token,
+    });
+  } catch (error) {
+    console.error("Error during login:", error);
+    return NextResponse.json(
+      { error: "Login failed" },
+      { status: 500 }
+    );
+  }
+}

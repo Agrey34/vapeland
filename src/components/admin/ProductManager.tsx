@@ -13,6 +13,7 @@ import {
   type AdminProduct,
   type AdminCategory,
 } from "@/lib/admin-api";
+import { useShopStore } from "@/store/shop-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +62,11 @@ function getFirstImage(images: string): string {
 
 export default function ProductManager() {
   const queryClient = useQueryClient();
+  const { currentUser } = useShopStore();
+  const permissions = currentUser?.permissions ?? [];
+  const canCreate = permissions.includes("products:create");
+  const canEdit = permissions.includes("products:edit");
+  const canDelete = permissions.includes("products:delete");
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [sort, setSort] = useState("createdAt-desc");
@@ -129,6 +135,7 @@ export default function ProductManager() {
             Manage your product catalog
           </p>
         </div>
+        {canCreate && (
         <Button
           onClick={() => {
             setEditProduct(null);
@@ -138,6 +145,7 @@ export default function ProductManager() {
           <Plus className="mr-2 size-4" />
           Add Product
         </Button>
+        )}
       </div>
 
       {/* Filters */}
@@ -278,6 +286,7 @@ export default function ProductManager() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
+                          {canEdit && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -290,6 +299,8 @@ export default function ProductManager() {
                             <Pencil className="size-4" />
                             <span className="sr-only">Edit</span>
                           </Button>
+                          )}
+                          {canDelete && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -299,6 +310,7 @@ export default function ProductManager() {
                             <Trash2 className="size-4" />
                             <span className="sr-only">Delete</span>
                           </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

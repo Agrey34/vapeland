@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.categories.edit]);
+    if (auth.error) return auth.error;
+
     const { id } = await params;
     const body = await request.json();
     const { name, slug, description, image, featured, sortOrder } = body;
@@ -44,10 +49,13 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.categories.delete]);
+    if (auth.error) return auth.error;
+
     const { id } = await params;
     const existing = await db.category.findUnique({
       where: { id },

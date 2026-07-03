@@ -1,4 +1,6 @@
-// Admin API client functions for Z Shop
+// Admin API client functions for Z Vape
+
+import { useShopStore, type AuthUser } from "@/store/shop-store";
 
 export interface AdminStats {
   totalRevenue: number;
@@ -85,12 +87,27 @@ export interface AdminReview {
   productName?: string;
 }
 
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 async function adminFetch<T>(url: string, options?: RequestInit): Promise<T> {
+  const token = useShopStore.getState().authToken;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options?.headers as Record<string, string>),
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
   const res = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
+    headers,
     ...options,
   });
   if (!res.ok) {
@@ -98,6 +115,36 @@ async function adminFetch<T>(url: string, options?: RequestInit): Promise<T> {
     throw new Error(err.message || `HTTP ${res.status}`);
   }
   return res.json();
+}
+
+// ─── Auth ────────────────────────────────────────────────────────────────────
+
+export async function loginAdmin(
+  email: string,
+  password: string
+): Promise<{ user: AuthUser; token: string }> {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: "Login failed" }));
+    throw new Error(err.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  // Store token + user in zustand
+  const store = useShopStore.getState();
+  store.login(data.user, data.token);
+  return data;
+}
+
+export function logoutAdmin(): Promise<{ success: boolean }> {
+  return adminFetch("/api/auth/logout", { method: "POST" });
+}
+
+export function fetchCurrentUser(): Promise<{ user: AuthUser }> {
+  return adminFetch("/api/auth/me");
 }
 
 // ─── Stats ───────────────────────────────────────────────────────────────────
@@ -215,4 +262,42 @@ export function fetchAdminReviews(
 
 export function deleteAdminReview(id: string): Promise<{ success: boolean }> {
   return adminFetch(`/api/admin/reviews?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+// ─── Users ───────────────────────────────────────────────────────────────────
+
+export function fetchAdminUsers(
+  params?: { page?: number; limit?: number }
+): Promise<{ users: AdminUser[]; total: number; page: number; totalPages: number }> {
+  const searchParams = new URLSearchParams();
+  if (params?.page) searchParams.set("page", String(params.page));
+  if (params?.limit) searchParams.set("limit", String(params.limit));
+  const query = searchParams.toString();
+  return adminFetch(`/api/admin/users${query ? `?${query}` : ""}`);
+}
+
+export function createAdminUser(data: {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+}): Promise<{ user: AdminUser }> {
+  return adminFetch("/api/admin/users", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateAdminUser(
+  id: string,
+  data: { name?: string; email?: string; role?: string; active?: boolean }
+): Promise<{ user: AdminUser }> {
+  return adminFetch(`/api/admin/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteAdminUser(id: string): Promise<{ success: boolean }> {
+  return adminFetch(`/api/admin/users/${id}`, { method: "DELETE" });
 }

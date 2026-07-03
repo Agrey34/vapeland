@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.products.view]);
+    if (auth.error) return auth.error;
+
     const { searchParams } = request.nextUrl;
     const search = searchParams.get("search") ?? "";
     const categoryId = searchParams.get("categoryId");
@@ -89,6 +94,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.products.create]);
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const {
       name,

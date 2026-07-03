@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
 import { useShopStore } from "@/store/shop-store";
 import { useSessionId } from "@/hooks/use-session";
 import {
@@ -14,6 +15,7 @@ import {
   fetchOrder,
   seedDatabase,
 } from "@/lib/api";
+import { fetchCurrentUser } from "@/lib/admin-api";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/shop/Header";
 import { HeroBanner } from "@/components/shop/HeroBanner";
@@ -31,6 +33,8 @@ import ProductManager from "@/components/admin/ProductManager";
 import CategoryManager from "@/components/admin/CategoryManager";
 import OrderManager from "@/components/admin/OrderManager";
 import ReviewManager from "@/components/admin/ReviewManager";
+import UserManager from "@/components/admin/UserManager";
+import LoginDialog from "@/components/admin/LoginDialog";
 import {
   Select,
   SelectContent,
@@ -63,6 +67,8 @@ function AdminViewRouter() {
       return <OrderManager />;
     case "reviews":
       return <ReviewManager />;
+    case "users":
+      return <UserManager />;
     default:
       return <DashboardView />;
   }
@@ -78,12 +84,36 @@ function ShopContent() {
     setSearchQuery,
     lastOrderId,
     openAdmin,
+    currentUser,
+    authToken,
+    login,
+    logout,
   } = useShopStore();
 
   const sessionId = useSessionId();
   const seededRef = useRef(false);
   const [sortBy, setSortBy] = useState("newest");
+  const [loginOpen, setLoginOpen] = useState(false);
+  const restoringRef = useRef(false);
   const qc = useQueryClient();
+
+  // Restore session on mount if token exists but no user
+  useEffect(() => {
+    if (authToken && !currentUser && !restoringRef.current) {
+      restoringRef.current = true;
+      fetchCurrentUser()
+        .then(({ user }) => {
+          login(user, authToken);
+        })
+        .catch(() => {
+          // Token invalid, clear it
+          logout();
+        })
+        .finally(() => {
+          restoringRef.current = false;
+        });
+    }
+  }, [authToken, currentUser, login, logout]);
 
   // Seed database on first visit
   useEffect(() => {
@@ -201,6 +231,18 @@ function ShopContent() {
     queryFn: () => fetchCart(sessionId),
     enabled: !!sessionId,
   });
+
+  const handleOpenAdmin = () => {
+    if (!currentUser) {
+      setLoginOpen(true);
+    } else {
+      openAdmin();
+    }
+  };
+
+  const handleLoginSuccess = () => {
+    openAdmin();
+  };
 
   // Determine current view content
   const renderContent = () => {
@@ -371,17 +413,56 @@ function ShopContent() {
     navigate("orders");
   };
 
-  const handleOpenAdmin = () => {
-    openAdmin();
-  };
-
-  // Admin view - full screen, no storefront chrome
+  // Admin view - with auth gate
   if (currentView === "admin") {
-    return (
-      <AdminLayout>
-        <AdminViewRouter />
-      </AdminLayout>
-    );
+    // No token and no user → show login
+    if (!currentUser && !authToken) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <LoginDialog
+            open={true}
+            onOpenChange={(open) => {
+              if (!open) {
+                // User closed login dialog without logging in, go back to store
+                useShopStore.getState().closeAdmin();
+              }
+            }}
+            onSuccess={handleLoginSuccess}
+          />
+        </div>
+      );
+    }
+
+    // Restoring session — token exists but user not yet loaded
+    if (!currentUser && authToken) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="size-8 animate-spin text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Restoring session...</p>
+          </div>
+        </div>
+      );
+    }
+
+    // Session restored or user is logged in
+    if (currentUser) {
+      return (
+        <>
+          <AdminLayout>
+            <AdminViewRouter />
+          </AdminLayout>
+          <LoginDialog
+            open={loginOpen}
+            onOpenChange={setLoginOpen}
+            onSuccess={handleLoginSuccess}
+          />
+        </>
+      );
+    }
+
+    // Fallback while restoring
+    return null;
   }
 
   // Storefront view
@@ -400,6 +481,13 @@ function ShopContent() {
 
       <Footer categories={categories} />
       <CartDrawer />
+
+      {/* Login dialog available from storefront too */}
+      <LoginDialog
+        open={loginOpen}
+        onOpenChange={setLoginOpen}
+        onSuccess={handleLoginSuccess}
+      />
     </div>
   );
 }

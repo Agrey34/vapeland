@@ -14,7 +14,16 @@ export type AdminSection =
   | "products"
   | "categories"
   | "orders"
-  | "reviews";
+  | "reviews"
+  | "users";
+
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  permissions: string[];
+};
 
 interface ShopState {
   currentView: ViewType;
@@ -25,6 +34,8 @@ interface ShopState {
   lastOrderId: string | null;
   cartItemCount: number;
   adminSection: AdminSection;
+  currentUser: AuthUser | null;
+  authToken: string | null;
 
   navigate: (view: ViewType, categoryId?: string, productId?: string) => void;
   setSearchQuery: (query: string) => void;
@@ -36,6 +47,8 @@ interface ShopState {
   setAdminSection: (section: AdminSection) => void;
   openAdmin: (section?: AdminSection) => void;
   closeAdmin: () => void;
+  login: (user: AuthUser, token: string) => void;
+  logout: () => void;
 }
 
 export const useShopStore = create<ShopState>((set) => ({
@@ -47,6 +60,8 @@ export const useShopStore = create<ShopState>((set) => ({
   lastOrderId: null,
   cartItemCount: 0,
   adminSection: "dashboard",
+  currentUser: null,
+  authToken: typeof window !== "undefined" ? localStorage.getItem("z-vape-token") : null,
 
   navigate: (view, categoryId, productId) =>
     set({
@@ -79,4 +94,19 @@ export const useShopStore = create<ShopState>((set) => ({
     set({ currentView: "admin", adminSection: section }),
 
   closeAdmin: () => set({ currentView: "home" }),
+
+  login: (user, token) => {
+    localStorage.setItem("z-vape-token", token);
+    set({ currentUser: user, authToken: token });
+  },
+
+  logout: () => {
+    localStorage.removeItem("z-vape-token");
+    set((state) => ({
+      currentUser: null,
+      authToken: null,
+      currentView: "home" as ViewType,
+      adminSection: "dashboard" as AdminSection,
+    }));
+  },
 }));

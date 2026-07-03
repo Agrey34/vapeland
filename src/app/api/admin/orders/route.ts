@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.orders.view]);
+    if (auth.error) return auth.error;
+
     const { searchParams } = request.nextUrl;
     const status = searchParams.get("status");
     const search = searchParams.get("search") ?? "";

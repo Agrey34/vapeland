@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.dashboard.view]);
+    if (auth.error) return auth.error;
+
     // Total revenue from paid orders
     const revenueResult = await db.order.aggregate({
       _sum: { total: true },

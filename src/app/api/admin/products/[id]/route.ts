@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.products.view]);
+    if (auth.error) return auth.error;
+
     const { id } = await params;
     const product = await db.product.findUnique({
       where: { id },
@@ -32,6 +37,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.products.edit]);
+    if (auth.error) return auth.error;
+
     const { id } = await params;
     const body = await request.json();
     const {
@@ -97,10 +105,13 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.products.delete]);
+    if (auth.error) return auth.error;
+
     const { id } = await params;
     const existing = await db.product.findUnique({ where: { id } });
     if (!existing) {

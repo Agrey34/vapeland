@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.reviews.view]);
+    if (auth.error) return auth.error;
+
     const { searchParams } = request.nextUrl;
     const productId = searchParams.get("productId");
     const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
@@ -54,6 +59,9 @@ export async function GET(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.reviews.delete]);
+    if (auth.error) return auth.error;
+
     const { searchParams } = request.nextUrl;
     const id = searchParams.get("id");
 

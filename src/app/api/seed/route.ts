@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
+import { hashPassword } from "@/lib/auth";
 
 const categories = [
   {
@@ -583,6 +584,19 @@ export async function POST() {
         });
       }
     }
+
+    // Seed default super_admin user (idempotent)
+    await db.user.upsert({
+      where: { email: "admin@zvape.com" },
+      update: {},
+      create: {
+        name: "Admin",
+        email: "admin@zvape.com",
+        password: hashPassword("admin123"),
+        role: "super_admin",
+        active: true,
+      },
+    });
 
     return NextResponse.json({
       message: "Database seeded successfully with vape products",

@@ -94,3 +94,15 @@ model Review {
   comment   String?
   createdAt DateTime @default(now())
 }
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("viewer") // super_admin, admin, editor, viewer
+  active    Boolean  @default(true)
+  token     String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

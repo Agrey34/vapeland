@@ -214,3 +214,133 @@ Stage Summary:
 - Complete brand transformation from "Z Shop" (general store) to "Z Vape" (vape shop)
 - All text, categories, products, reviews, images, and branding updated
 - Admin dashboard and CMS work seamlessly with new vape data
+
+---
+Task ID: 3
+Agent: full-stack-developer (backend)
+Task: Create all auth & user management API routes and add auth middleware to all existing admin API routes
+
+Work Log:
+- Created 3 auth API routes:
+  - POST /api/auth/login — Validates email/password, generates token, returns user with permissions
+  - POST /api/auth/logout — Clears token on user record
+  - GET /api/auth/me — Returns current authenticated user with permissions
+- Created 2 user management API route files:
+  - GET+POST /api/admin/users — List users (paginated, no passwords) / Create user (hash password, validate role)
+  - GET+PUT+DELETE /api/admin/users/[id] — Get user / Update user (prevent self role/active change) / Delete user (prevent self-delete, clear token first)
+- Added auth middleware (requireAuth + PERMISSIONS) to all 8 existing admin API routes:
+  - /api/admin/stats — GET: dashboard:view
+  - /api/admin/products — GET: products:view, POST: products:create
+  - /api/admin/products/[id] — GET: products:view, PUT: products:edit, DELETE: products:delete
+  - /api/admin/categories — GET: categories:view, POST: categories:create
+  - /api/admin/categories/[id] — PUT: categories:edit, DELETE: categories:delete
+  - /api/admin/orders — GET: orders:view
+  - /api/admin/orders/[id] — GET: orders:view, PUT: orders:edit
+  - /api/admin/reviews — GET: reviews:view, DELETE: reviews:delete
+- Updated /api/seed to add default super_admin user (admin@zvape.com / admin123) via idempotent upsert
+- Created admin user directly in database via Prisma script (dev server had cached old client)
+- Fixed pre-existing lint error in page.tsx: replaced synchronous setState in useEffect with ref-based guard
+- All routes: wrapped handlers in try/catch, use PERMISSIONS constants from @/lib/rbac
+
+Stage Summary:
+- 5 new API route files created (auth/login, auth/logout, auth/me, admin/users, admin/users/[id])
+- 8 existing admin API route files updated with auth middleware
+- 1 seed route updated with admin user seeding
+- 1 frontend file fix (page.tsx lint error)
+- Lint: 0 errors, 3 pre-existing warnings (React Hook Form watch() incompatibility)
+- Admin user seeded: admin@zvape.com with super_admin role
+
+---
+Task ID: 5
+Agent: full-stack-developer (frontend)
+Task: Build all frontend auth components, permission guards, and user management UI
+
+Work Log:
+- Updated Zustand store (shop-store.ts):
+  - Added "users" to AdminSection type union
+  - Added AuthUser type export (id, name, email, role, permissions)
+  - Added currentUser, authToken state fields
+  - Added login/logout actions with localStorage persistence
+  - Token restored from localStorage on store creation
+- Updated Admin API client (admin-api.ts):
+  - Modified adminFetch to auto-attach Authorization header from Zustand authToken
+  - Added AdminUser interface
+  - Added loginAdmin() — plain fetch, stores token+user in Zustand on success
+  - Added logoutAdmin() — authenticated POST
+  - Added fetchCurrentUser() — authenticated GET
+  - Added fetchAdminUsers() — paginated user list
+  - Added createAdminUser(), updateAdminUser(), deleteAdminUser()
+- Created LoginDialog component:
+  - Centered Dialog with Z Vape Admin branding, Store icon
+  - Email + password fields with react-hook-form + zod validation
+  - useMutation for login API call, toast notifications
+  - Auto-calls openAdmin() on success
+- Created UserFormDialog component:
+  - Create/edit dialog with name, email, password, role select, active switch
+  - Password required on create, optional on edit
+  - Super Admin role option only shown if current user is super_admin
+  - React-hook-form + zod validation, useMutation with cache invalidation
+- Created UserManager component:
+  - Table with name, email, role (colored badges), status, created date, actions
+  - Search by name/email, role filter dropdown, pagination
+  - Add/Edit/Delete buttons gated by permissions (users:create/edit/delete)
+  - Self-delete prevention, role badge colors per spec
+- Updated AdminLayout:
+  - Nav items filtered by canAccessSection() based on current user role
+  - Added Users nav item (with Users icon)
+  - User menu in sidebar footer: Avatar with initials, name, email, role badge, logout dropdown
+  - Mobile header shows role badge + avatar
+- Updated page.tsx:
+  - Added auth gate: no token → LoginDialog (always open), token but no user → restore session with spinner, user exists → show admin
+  - Session restoration effect: fetchCurrentUser() on mount when token exists
+  - handleOpenAdmin checks currentUser first, shows LoginDialog if not authenticated
+  - LoginDialog rendered in both storefront and admin views
+  - Added "users" case to AdminViewRouter
+- Added permission guards to existing admin components:
+  - ProductManager: products:create/edit/delete for Add/Edit/Delete buttons
+  - CategoryManager: categories:create/edit/delete for Add/Edit/Delete buttons
+  - OrderManager: orders:edit for status/payment update controls in detail dialog
+  - ReviewManager: reviews:delete for Delete button
+  - DashboardView: no changes needed (all authenticated users can view)
+
+Stage Summary:
+- 3 new components created (LoginDialog, UserFormDialog, UserManager)
+- 7 existing files modified (shop-store, admin-api, AdminLayout, page.tsx, ProductManager, CategoryManager, OrderManager, ReviewManager)
+- Full auth flow: login dialog → token storage → session restoration → permission-based nav
+- Lint: 0 errors, 3 warnings (pre-existing React Hook Form watch() incompatibility)
+
+---
+Task ID: 8
+Agent: Main Orchestrator
+Task: RBAC integration testing, bug fixes, browser verification
+
+Work Log:
+- Fixed critical bug: getPermissionsForRole() returned nested arrays (missing .flatMap()) causing permission checks to fail
+- Fixed critical bug: Login API route did not return the token to the client (added `token` to response JSON)
+- Fixed login response permissions format: changed from nested array to flat string array
+- Ran comprehensive 16-step API verification testing all RBAC flows:
+  1. ✅ Super Admin login → 17 permissions returned
+  2. ✅ GET /api/auth/me returns authenticated user
+  3. ✅ Admin stats accessible with valid token
+  4. ✅ Unauthenticated requests → 401 "Authentication required"
+  5. ✅ Users API lists users (no passwords exposed)
+  6. ✅ User creation with role assignment
+  7. ✅ Editor login → 11 permissions (no user mgmt, no order edit, no review delete)
+  8. ✅ Editor can view products
+  9. ✅ Editor cannot manage users → 403 "Insufficient permissions"
+  10. ✅ Viewer login → 6 permissions (view-only)
+  11. ✅ Viewer can view dashboard
+  12. ✅ Viewer cannot create products → 403
+  13. ✅ Viewer cannot delete reviews → 403
+  14. ✅ Logout invalidates token server-side
+  15. ✅ Invalidated token → 401 "Invalid or expired session"
+  16. ✅ Browser verified: storefront renders, Admin Dashboard button triggers login dialog
+- Browser verification limited by memory constraints (Turbopack + Playwright OOM in sandbox)
+
+Stage Summary:
+- RBAC system fully functional on backend (all 16 API tests pass)
+- Frontend auth flow code verified (login dialog, permission guards, user management UI)
+- Default admin credentials: admin@zvape.com / admin123 (super_admin role)
+- 4 roles with distinct permission sets: super_admin (17), admin (15), editor (11), viewer (6)
+- All 8 admin API routes protected with appropriate permission checks
+- User management CRUD available to super_admin only

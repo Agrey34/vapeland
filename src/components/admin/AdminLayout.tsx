@@ -7,13 +7,20 @@ import {
   FolderTree,
   ShoppingBag,
   Star,
+  Users,
   ArrowLeft,
   Menu,
   Store,
+  LogOut,
 } from "lucide-react";
 import { useShopStore, type AdminSection } from "@/store/shop-store";
+import { canAccessSection, type Role } from "@/lib/rbac";
+import { logoutAdmin } from "@/lib/admin-api";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   Sheet,
   SheetContent,
@@ -21,22 +28,134 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-const navItems: { section: AdminSection; label: string; icon: React.ElementType }[] = [
+const roleBadgeColors: Record<string, string> = {
+  super_admin: "bg-purple-100 text-purple-800",
+  admin: "bg-blue-100 text-blue-800",
+  editor: "bg-orange-100 text-orange-800",
+  viewer: "bg-zinc-100 text-zinc-700",
+};
+
+const roleLabels: Record<string, string> = {
+  super_admin: "Super Admin",
+  admin: "Admin",
+  editor: "Editor",
+  viewer: "Viewer",
+};
+
+const allNavItems: {
+  section: AdminSection;
+  label: string;
+  icon: React.ElementType;
+}[] = [
   { section: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { section: "products", label: "Products", icon: Package },
   { section: "categories", label: "Categories", icon: FolderTree },
   { section: "orders", label: "Orders", icon: ShoppingBag },
   { section: "reviews", label: "Reviews", icon: Star },
+  { section: "users", label: "Users", icon: Users },
 ];
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+function UserMenu() {
+  const { currentUser, logout: storeLogout } = useShopStore();
+
+  if (!currentUser) return null;
+
+  const handleLogout = async () => {
+    try {
+      await logoutAdmin();
+    } catch {
+      // ignore API errors, still log out locally
+    }
+    storeLogout();
+    toast.success("Logged out");
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent/50">
+          <Avatar className="size-8">
+            <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+              {getInitials(currentUser.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 overflow-hidden text-left">
+            <p className="truncate font-medium text-sm">{currentUser.name}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {currentUser.email}
+            </p>
+          </div>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="w-64">
+        <DropdownMenuLabel className="flex items-center gap-2">
+          <Avatar className="size-8">
+            <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+              {getInitials(currentUser.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 overflow-hidden">
+            <p className="truncate font-medium text-sm">{currentUser.name}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {currentUser.email}
+            </p>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <div className="px-2 py-1.5">
+          <span
+            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+              roleBadgeColors[currentUser.role] ?? "bg-zinc-100 text-zinc-700"
+            }`}
+          >
+            {roleLabels[currentUser.role] ?? currentUser.role}
+          </span>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={handleLogout}
+          className="text-destructive focus:text-destructive"
+        >
+          <LogOut className="mr-2 size-4" />
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function SidebarNav({
   onNavigate,
 }: {
   onNavigate?: (section: AdminSection) => void;
 }) {
-  const { adminSection, setAdminSection, closeAdmin } = useShopStore();
+  const { adminSection, setAdminSection, closeAdmin, currentUser } =
+    useShopStore();
+
+  const role = (currentUser?.role ?? "viewer") as Role;
+
+  const navItems = allNavItems.filter((item) =>
+    canAccessSection(role, item.section)
+  );
 
   const handleNav = (section: AdminSection) => {
     setAdminSection(section);
@@ -79,8 +198,9 @@ function SidebarNav({
 
       <Separator />
 
-      {/* Back to Store */}
-      <div className="p-2">
+      {/* User Menu + Back to Store */}
+      <div className="p-2 space-y-1">
+        <UserMenu />
         <button
           onClick={closeAdmin}
           className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
@@ -99,6 +219,12 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const { currentUser } = useShopStore();
+
+  const role = (currentUser?.role ?? "viewer") as Role;
+  const navItems = allNavItems.filter((item) =>
+    canAccessSection(role, item.section)
+  );
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
@@ -141,6 +267,24 @@ export default function AdminLayout({
             <Store className="size-5" />
             <span className="font-semibold">Admin</span>
           </div>
+          {/* Mobile user info */}
+          {currentUser && (
+            <div className="ml-auto flex items-center gap-2">
+              <Badge
+                variant="secondary"
+                className={`text-xs ${
+                  roleBadgeColors[currentUser.role] ?? ""
+                }`}
+              >
+                {roleLabels[currentUser.role] ?? currentUser.role}
+              </Badge>
+              <Avatar className="size-7">
+                <AvatarFallback className="bg-primary text-primary-foreground text-[10px]">
+                  {getInitials(currentUser.name)}
+                </AvatarFallback>
+              </Avatar>
+            </div>
+          )}
         </header>
 
         {/* Content Area */}

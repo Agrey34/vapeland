@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/rbac";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.categories.view]);
+    if (auth.error) return auth.error;
+
     const categories = await db.category.findMany({
       orderBy: { sortOrder: "asc" },
       include: {
@@ -24,6 +29,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireAuth(request, [PERMISSIONS.categories.create]);
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const { name, slug, description, image, featured, sortOrder } = body;
 
