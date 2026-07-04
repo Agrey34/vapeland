@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAuth } from "@/modules/shared/auth";
 import {
   getAdminReviews,
@@ -35,6 +36,11 @@ export async function DELETE(request: NextRequest) {
       );
     }
     await deleteReview(id);
+
+    // Invalidate review and product caches
+    revalidateTag("reviews");
+    revalidateTag("products");
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete review error:", error);

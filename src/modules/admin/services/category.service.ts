@@ -1,8 +1,9 @@
+import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import { Prisma } from "@prisma/client";
 import type { AdminCategory } from "../types";
 
-export async function getAdminCategories(): Promise<AdminCategory[]> {
+export const getAdminCategories = cache(async function getAdminCategories(): Promise<AdminCategory[]> {
   const categories = await db.category.findMany({
     orderBy: { sortOrder: "asc" },
     include: {
@@ -13,7 +14,7 @@ export async function getAdminCategories(): Promise<AdminCategory[]> {
   });
 
   return categories as unknown as AdminCategory[];
-}
+});
 
 export interface CreateCategoryData {
   name: string;

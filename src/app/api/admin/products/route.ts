@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAuth } from "@/modules/shared/auth";
 import {
   getAdminProducts,
@@ -30,6 +31,12 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const product = await createProduct(body);
+
+    // Invalidate all related caches
+    revalidateTag("products");
+    revalidateTag("categories");
+    revalidateTag("stats");
+
     return NextResponse.json({ product }, { status: 201 });
   } catch (error) {
     console.error("Create product error:", error);

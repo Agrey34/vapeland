@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAuth } from "@/modules/shared/auth";
 import {
   getAdminUsers,
@@ -27,6 +28,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const user = await createUser(body);
+
+    // Invalidate user cache
+    revalidateTag("users");
+
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {
     console.error("Create user error:", error);

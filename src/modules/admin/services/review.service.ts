@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import { Prisma } from "@prisma/client";
 import type { AdminReview } from "../types";
@@ -8,7 +9,7 @@ export interface GetAdminReviewsParams {
   limit?: number;
 }
 
-export async function getAdminReviews(
+export const getAdminReviews = cache(async function getAdminReviews(
   params: GetAdminReviewsParams = {}
 ): Promise<{ reviews: AdminReview[]; total: number; page: number; totalPages: number }> {
   const {
@@ -51,7 +52,7 @@ export async function getAdminReviews(
     page,
     totalPages: Math.ceil(total / limit),
   };
-}
+});
 
 export async function deleteReview(id: string): Promise<void> {
   const existing = await db.review.findUnique({ where: { id } });

@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { db } from "@/modules/shared/db";
 import { Prisma } from "@prisma/client";
 import type { Product, Review, ProductsParams } from "../types";
@@ -9,7 +11,7 @@ export interface GetProductsResult {
   totalPages: number;
 }
 
-export async function getProducts(params: ProductsParams & { page?: number; limit?: number }): Promise<GetProductsResult> {
+async function _getProducts(params: ProductsParams & { page?: number; limit?: number }): Promise<GetProductsResult> {
   const {
     categoryId: category,
     search,
@@ -86,7 +88,15 @@ export async function getProducts(params: ProductsParams & { page?: number; limi
   return { products, total, page, totalPages };
 }
 
-export async function getProductById(id: string): Promise<{ product: Product; reviews: Review[] } | null> {
+// unstable_cache provides persistent HTTP-level caching with tag-based invalidation
+// React.cache() provides request-level deduplication on top
+export const getProducts = cache(
+  unstable_cache(_getProducts, ["products"], {
+    tags: ["products"],
+  })
+);
+
+async function _getProductById(id: string): Promise<{ product: Product; reviews: Review[] } | null> {
   const product = await db.product.findUnique({
     where: { id },
     include: { category: true },
@@ -101,3 +111,9 @@ export async function getProductById(id: string): Promise<{ product: Product; re
 
   return { product, reviews };
 }
+
+export const getProductById = cache(
+  unstable_cache(_getProductById, ["product-by-id"], {
+    tags: ["products"],
+  })
+);

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import { Prisma } from "@prisma/client";
 import type { AdminOrder } from "../types";
@@ -10,7 +11,7 @@ export interface GetAdminOrdersParams {
   sort?: string;
 }
 
-export async function getAdminOrders(
+export const getAdminOrders = cache(async function getAdminOrders(
   params: GetAdminOrdersParams = {}
 ): Promise<{ orders: AdminOrder[]; total: number; page: number; totalPages: number }> {
   const {
@@ -66,9 +67,9 @@ export async function getAdminOrders(
     page,
     totalPages: Math.ceil(total / limit),
   };
-}
+});
 
-export async function getAdminOrderById(id: string): Promise<AdminOrder> {
+export const getAdminOrderById = cache(async function getAdminOrderById(id: string): Promise<AdminOrder> {
   const order = await db.order.findUnique({
     where: { id },
     include: { items: true },
@@ -79,7 +80,7 @@ export async function getAdminOrderById(id: string): Promise<AdminOrder> {
   }
 
   return order as unknown as AdminOrder;
-}
+});
 
 export interface UpdateOrderStatusData {
   status?: string;

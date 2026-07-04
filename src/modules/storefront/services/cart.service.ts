@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import type { CartItem } from "../types";
 
@@ -7,7 +8,7 @@ export interface GetCartResult {
   subtotal: number;
 }
 
-export async function getCart(sessionId: string): Promise<GetCartResult> {
+export const getCart = cache(async function getCart(sessionId: string): Promise<GetCartResult> {
   const items = await db.cartItem.findMany({
     where: { sessionId },
     include: { product: true },
@@ -21,7 +22,7 @@ export async function getCart(sessionId: string): Promise<GetCartResult> {
   );
 
   return { items, totalCount, subtotal };
-}
+});
 
 export async function addToCart(
   sessionId: string,

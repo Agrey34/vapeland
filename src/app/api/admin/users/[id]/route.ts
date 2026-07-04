@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAuth } from "@/modules/shared/auth";
 import {
   getAdminUserById,
@@ -32,6 +33,10 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
     const user = await updateUser(id, body, auth.user.id);
+
+    // Invalidate user cache
+    revalidateTag("users");
+
     return NextResponse.json({ user });
   } catch (error) {
     console.error("Update user error:", error);
@@ -48,6 +53,10 @@ export async function DELETE(
   try {
     const { id } = await params;
     await deleteUser(id, auth.user.id);
+
+    // Invalidate user cache
+    revalidateTag("users");
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete user error:", error);

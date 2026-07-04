@@ -1,7 +1,8 @@
+import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import type { AdminStats } from "../types";
 
-export async function getDashboardStats(): Promise<AdminStats> {
+export const getDashboardStats = cache(async function getDashboardStats(): Promise<AdminStats> {
   // Total revenue from paid orders
   const revenueResult = await db.order.aggregate({
     _sum: { total: true },
@@ -101,4 +102,4 @@ export async function getDashboardStats(): Promise<AdminStats> {
     recentOrders,
     topProducts,
   };
-}
+});

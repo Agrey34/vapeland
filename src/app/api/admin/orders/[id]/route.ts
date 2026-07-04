@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAuth } from "@/modules/shared/auth";
 import {
   getAdminOrderById,
@@ -31,6 +32,11 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
     const order = await updateOrderStatus(id, body);
+
+    // Invalidate order and stats caches
+    revalidateTag("orders");
+    revalidateTag("stats");
+
     return NextResponse.json({ order });
   } catch (error) {
     console.error("Update order error:", error);

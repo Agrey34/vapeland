@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import { Prisma } from "@prisma/client";
 import type { AdminProduct } from "../types";
@@ -10,7 +11,7 @@ export interface GetAdminProductsParams {
   sort?: string;
 }
 
-export async function getAdminProducts(
+export const getAdminProducts = cache(async function getAdminProducts(
   params: GetAdminProductsParams = {}
 ): Promise<{ products: AdminProduct[]; total: number; page: number; totalPages: number }> {
   const {
@@ -88,9 +89,9 @@ export async function getAdminProducts(
     page,
     totalPages: Math.ceil(total / limit),
   };
-}
+});
 
-export async function getAdminProductById(
+export const getAdminProductById = cache(async function getAdminProductById(
   id: string
 ): Promise<AdminProduct> {
   const product = await db.product.findUnique({
@@ -103,7 +104,7 @@ export async function getAdminProductById(
   }
 
   return product as unknown as AdminProduct;
-}
+});
 
 export interface CreateProductData {
   name: string;

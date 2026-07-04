@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import type { Role } from "@/modules/shared/rbac";
 import { hashPassword } from "@/modules/shared/auth";
@@ -18,7 +19,7 @@ export interface GetAdminUsersParams {
   limit?: number;
 }
 
-export async function getAdminUsers(
+export const getAdminUsers = cache(async function getAdminUsers(
   params: GetAdminUsersParams = {}
 ): Promise<{ users: AdminUser[]; total: number; page: number; totalPages: number }> {
   const { page = 1, limit = 20 } = params;
@@ -39,9 +40,9 @@ export async function getAdminUsers(
     page,
     totalPages: Math.ceil(total / limit),
   };
-}
+});
 
-export async function getAdminUserById(id: string): Promise<AdminUser> {
+export const getAdminUserById = cache(async function getAdminUserById(id: string): Promise<AdminUser> {
   const user = await db.user.findUnique({
     where: { id },
     select: USER_SELECT,
@@ -52,7 +53,7 @@ export async function getAdminUserById(id: string): Promise<AdminUser> {
   }
 
   return user as unknown as AdminUser;
-}
+});
 
 export interface CreateUserData {
   name: string;

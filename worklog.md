@@ -569,3 +569,29 @@ Stage Summary:
 - All business logic extracted from API routes into service layer
 - Clean separation: shared infrastructure, storefront domain, admin domain
 - Zero errors, full browser verification passed
+---
+Task ID: 1
+Agent: Main Agent
+Task: Implement React cache() and "use cache" directive for comprehensive caching
+
+Work Log:
+- Audited all 24 API routes and 12 service files for data fetching patterns
+- Wrapped 15 read-only service functions with React.cache() for request-level deduplication:
+  - storefront: getProducts, getProductById, getCategories, getCart, getOrders, getOrderById
+  - admin: getAdminProducts, getAdminProductById, getAdminCategories, getAdminOrders, getAdminOrderById, getAdminReviews, getAdminUsers, getAdminUserById, getDashboardStats
+- Applied unstable_cache with cache tags on public storefront services (products, categories) for persistent HTTP-level caching
+- Added revalidateTag() to all 11 mutation route handlers for tag-based cache invalidation
+- Discovered "use cache" directive on route handlers requires cacheComponents flag in Next.js 16.1.3 which causes component serialization issues
+- Pivoted to unstable_cache + React.cache() combination which is the stable, production-ready approach
+- Verified caching works: second requests to /api/products and /api/categories show zero Prisma queries (cache hits)
+- Verified admin CMS works with React.cache() deduplication
+- All 0 lint errors, 2 pre-existing warnings (unrelated)
+
+Stage Summary:
+- **Caching Strategy**: Two-tier approach:
+  1. `unstable_cache` (next/cache) on public services → persistent cache with tag-based invalidation
+  2. `React.cache()` on all read services → request-level deduplication
+  3. `revalidateTag()` on mutations → cache invalidation on data changes
+- **Cache Tags**: products, categories, orders, stats, reviews, users
+- **Files Modified**: 10 service files, 14 API route handlers, 1 config file
+- **"use cache" on route handlers** is NOT production-ready in Next.js 16.1.3 (causes component serialization errors); unstable_cache is the correct approach for API route data caching

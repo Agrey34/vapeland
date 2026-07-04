@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAuth } from "@/modules/shared/auth";
 import {
   getAdminProductById,
@@ -32,6 +33,12 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
     const product = await updateProduct(id, body);
+
+    // Invalidate all related caches
+    revalidateTag("products");
+    revalidateTag("categories");
+    revalidateTag("stats");
+
     return NextResponse.json({ product });
   } catch (error) {
     console.error("Update product error:", error);
@@ -48,6 +55,12 @@ export async function DELETE(
   try {
     const { id } = await params;
     await deleteProduct(id);
+
+    // Invalidate all related caches
+    revalidateTag("products");
+    revalidateTag("categories");
+    revalidateTag("stats");
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete product error:", error);

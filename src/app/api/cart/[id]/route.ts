@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { updateCartItem, removeCartItem } from "@/modules/storefront/services/cart.service";
 
 export async function PUT(
@@ -18,6 +19,10 @@ export async function PUT(
     }
 
     const result = await updateCartItem(id, quantity);
+
+    // Invalidate product cache (stock display may need update)
+    revalidateTag("products");
+
     return NextResponse.json(result);
   } catch (error) {
     console.error("Cart update error:", error);
@@ -35,6 +40,10 @@ export async function DELETE(
   try {
     const { id } = await params;
     const result = await removeCartItem(id);
+
+    // Invalidate product cache (stock display may need update)
+    revalidateTag("products");
+
     return NextResponse.json(result);
   } catch (error) {
     console.error("Cart delete error:", error);

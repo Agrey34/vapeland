@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAuth } from "@/modules/shared/auth";
 import {
   getAdminCategories,
@@ -23,6 +24,11 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const category = await createCategory(body);
+
+    // Invalidate category and product caches
+    revalidateTag("categories");
+    revalidateTag("products");
+
     return NextResponse.json({ category }, { status: 201 });
   } catch (error) {
     console.error("Create category error:", error);

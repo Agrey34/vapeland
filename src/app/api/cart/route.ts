@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getCart, addToCart } from "@/modules/storefront/services/cart.service";
 
 export async function GET(request: NextRequest) {
@@ -37,6 +38,10 @@ export async function POST(request: NextRequest) {
     }
 
     const cartItem = await addToCart(sessionId, productId, quantity);
+
+    // Invalidate product cache (stock display may need update)
+    revalidateTag("products");
+
     return NextResponse.json(cartItem);
   } catch (error) {
     console.error("Cart add error:", error);
