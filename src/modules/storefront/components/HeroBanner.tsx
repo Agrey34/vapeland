@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useShopStore } from "@/store/shop-store";
@@ -11,10 +12,13 @@ export function HeroBanner() {
     <section className="relative mx-4 mt-4 overflow-hidden rounded-2xl sm:mx-6 md:mx-8 lg:mx-auto lg:max-w-7xl">
       <div className="relative h-64 md:h-96">
         {/* Background image */}
-        <img
+        <Image
           src="/images/hero-banner.png"
-          alt="Hero banner"
-          className="absolute inset-0 h-full w-full object-cover"
+          alt="Hero banner — premium vaping products"
+          fill
+          priority
+          className="object-cover"
+          sizes="100vw"
         />
         {/* Gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />

@@ -84,3 +84,44 @@ Stage Summary:
 - Security & Compliance admin panel showing real-time security posture
 - Secure backups: Neon built-in (point-in-time recovery, branching)
 - Audit trail: Every admin action logged with IP, user agent, changes
+
+---
+Task ID: 3
+Agent: Main
+Task: Add React Suspense boundaries and fix <img> tags to use next/image
+
+Work Log:
+- Found 1 raw <img> tag in HeroBanner.tsx, replaced with next/image <Image> (fill, priority, sizes)
+- All other storefront/admin components already used next/image correctly
+- Updated next.config.ts: added images.remotePatterns for https/http (external product images)
+- Created src/modules/storefront/components/SuspenseSections.tsx:
+  - SuspenseProductGrid: generic suspense-enabled product grid section
+  - FeaturedProductsSection, BestSellersSection, NewArrivalsSection: pre-wrapped with Suspense
+  - SuspenseCategorySectionWrapper: per-category section with Suspense
+  - Each has a matching Skeleton fallback
+- Created src/modules/storefront/components/SuspensePages.tsx:
+  - SuspenseCategoryPage: full category view with skeleton
+  - SuspenseProductPage: product detail with skeleton
+  - SuspenseSearchPage: search results with skeleton
+  - SuspenseOrderHistory: order list with skeleton
+- Created src/modules/admin/components/SuspenseAdminView.tsx:
+  - SuspenseAdminView: wraps all admin section components in Suspense
+  - AdminSectionSkeleton: card-based skeleton fallback
+- Rewrote src/app/page.tsx:
+  - Removed 7 inline useQuery calls (featured, bestSeller, newArrival, categoryProducts, categoryPage, product, orders)
+  - Replaced with Suspense-wrapped components that use suspense: true
+  - Header + HeroBanner + Footer render instantly (no data dependency)
+  - Each product section streams in independently with its own skeleton
+  - Categories query kept in page.tsx for Header nav (lightweight)
+  - Cart query kept as fire-and-forget
+- Lint: 0 errors, 2 pre-existing warnings
+
+Stage Summary:
+- All images now use next/image <Image> component
+- HeroBanner has priority loading (above-the-fold optimization)
+- External image domains configured via remotePatterns
+- React Suspense boundaries on all data-fetching sections
+- Each section has a visually-matching Skeleton fallback
+- Homepage: Hero renders instantly, then 4+ sections stream in independently
+- Admin: Each section (Dashboard, Products, etc.) wrapped in Suspense
+- Storefront pages (Category, Product, Search, Orders) all suspense-enabled
