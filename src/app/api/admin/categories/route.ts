@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   const ctx = buildAuditContext(request, auth.user);
   try {
     const body = await request.json();
-    const category = await createCategory(body);
+    const category = await createCategory(body, auth.user.id);
 
     // Invalidate category and product caches
     revalidateTag("categories");

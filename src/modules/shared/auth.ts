@@ -1,4 +1,4 @@
-import { db } from "@/modules/shared/db";
+import { db, setRlsContext, type RlsContext } from "@/modules/shared/db";
 import { type Role, getPermissionsForRole, type Permission } from "@/modules/shared/rbac";
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomBytes } from "crypto";
@@ -42,10 +42,16 @@ export type AuthResult =
 /**
  * Extract and validate auth token from request.
  * Returns { user } on success, or { error: NextResponse } on failure.
+ *
+ * This also sets the PostgreSQL RLS session variables (app.current_role,
+ * app.current_user_id, app.rls_bypass) on the database connection so that
+ * all subsequent queries in this request are subject to RLS policies.
+ *
  * Use in API routes like:
  *   const auth = await requireAuth(request, ["products:create"]);
  *   if (auth.error) return auth.error;
  *   // auth.user is available
+ *   // RLS context is set — all queries are RLS-filtered
  */
 export async function requireAuth(
   request: NextRequest,
@@ -105,6 +111,12 @@ export async function requireAuth(
       };
     }
   }
+
+  // ─── Set RLS context on the DB connection ──────────────────────────────
+  // This ensures all subsequent Prisma queries in this request are
+  // filtered by PostgreSQL's Row-Level Security policies.
+  const rlsContext: RlsContext = { userId: user.id, role };
+  await setRlsContext(db, rlsContext);
 
   return {
     user: {

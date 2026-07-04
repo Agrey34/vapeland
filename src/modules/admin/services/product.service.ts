@@ -122,7 +122,7 @@ export interface CreateProductData {
   tags?: unknown;
 }
 
-export async function createProduct(data: CreateProductData): Promise<AdminProduct> {
+export async function createProduct(data: CreateProductData, createdById?: string): Promise<AdminProduct> {
   if (!data.name || !data.description || data.price === undefined || !data.categoryId) {
     throw new Error("name, description, price, and categoryId are required");
   }
@@ -147,6 +147,7 @@ export async function createProduct(data: CreateProductData): Promise<AdminProdu
       isBestSeller: data.isBestSeller ?? false,
       isNewArrival: data.isNewArrival ?? false,
       tags: tagsStr,
+      createdById: createdById ?? null,
     },
     include: { category: true },
   });

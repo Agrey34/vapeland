@@ -25,7 +25,7 @@ export interface CreateCategoryData {
   sortOrder?: number;
 }
 
-export async function createCategory(data: CreateCategoryData): Promise<AdminCategory> {
+export async function createCategory(data: CreateCategoryData, createdById?: string): Promise<AdminCategory> {
   if (!data.name) {
     throw new Error("name is required");
   }
@@ -40,6 +40,7 @@ export async function createCategory(data: CreateCategoryData): Promise<AdminCat
       image: data.image ?? null,
       featured: data.featured ?? false,
       sortOrder: data.sortOrder ?? 0,
+      createdById: createdById ?? null,
     },
   });
 

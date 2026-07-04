@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Category {
@@ -17,6 +18,8 @@ model Category {
   sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  createdById String?
+  createdBy   User?     @relation("CategoryCreator", fields: [createdById], references: [id])
   products    Product[]
 }
 
@@ -31,7 +34,7 @@ model Product {
   images        String    // JSON array of image URLs
   categoryId    String
   category      Category  @relation(fields: [categoryId], references: [id])
- rating        Float     @default(0)
+  rating        Float     @default(0)
   reviewCount   Int       @default(0)
   stock         Int       @default(100)
   featured      Boolean   @default(false)
@@ -40,6 +43,8 @@ model Product {
   tags          String?   // JSON array of tags
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  createdById   String?
+  createdBy     User?     @relation("ProductCreator", fields: [createdById], references: [id])
   orderItems    OrderItem[]  @relation("ProductOrderItems")
   cartItems     CartItem[]
 }
@@ -105,6 +110,8 @@ model User {
   token     String?     @unique
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
+  createdCategories Category[]   @relation("CategoryCreator")
+  createdProducts   Product[]    @relation("ProductCreator")
   auditLogs AuditLog[]
 }
 

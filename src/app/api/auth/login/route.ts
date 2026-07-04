@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/modules/shared/db";
+import { db, setRlsContext } from "@/modules/shared/db";
 import { verifyPassword, generateToken } from "@/modules/shared/auth";
 import { getPermissionsForRole } from "@/modules/shared/rbac";
 import { logActionAsync } from "@/modules/admin/services/audit.service";
@@ -41,6 +41,10 @@ export async function POST(request: NextRequest) {
     }
 
     const token = generateToken();
+
+    // Set RLS context before updating the user (needed for User UPDATE policy)
+    await setRlsContext(db, { userId: user.id, role: user.role });
+
     await db.user.update({
       where: { id: user.id },
       data: { token },

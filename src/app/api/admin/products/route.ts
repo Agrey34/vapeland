@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   const ctx = buildAuditContext(request, auth.user);
   try {
     const body = await request.json();
-    const product = await createProduct(body);
+    const product = await createProduct(body, auth.user.id);
 
     // Invalidate all related caches
     revalidateTag("products");
