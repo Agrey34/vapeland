@@ -13,6 +13,7 @@ import {
   Store,
   LogOut,
   ScrollText,
+  ShieldCheck,
 } from "lucide-react";
 import { useShopStore, type AdminSection } from "@/store/shop-store";
 import { canAccessSection, type Role } from "@/modules/shared/rbac";
@@ -65,6 +66,7 @@ const allNavItems: {
   { section: "reviews", label: "Reviews", icon: Star },
   { section: "users", label: "Users", icon: Users },
   { section: "audit-logs" as AdminSection, label: "Audit Log", icon: ScrollText },
+  { section: "security" as AdminSection, label: "Security", icon: ShieldCheck },
 ];
 
 function getInitials(name: string): string {

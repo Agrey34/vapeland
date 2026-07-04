@@ -19,6 +19,7 @@ export const PERMISSIONS = {
   reviews: { view: "reviews:view", delete: "reviews:delete" },
   users: { view: "users:view", create: "users:create", edit: "users:edit", delete: "users:delete" },
   auditLogs: { view: "audit_logs:view" },
+  security: { view: "security:view" },
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS][keyof typeof PERMISSIONS.dashboard];
@@ -77,6 +78,7 @@ export const SECTION_PERMISSIONS: Record<string, Permission> = {
   reviews: PERMISSIONS.reviews.view,
   users: PERMISSIONS.users.view,
   "audit-logs": PERMISSIONS.auditLogs.view,
+  security: PERMISSIONS.security.view,
 };
 
 export function canAccessSection(role: Role, section: string): boolean {

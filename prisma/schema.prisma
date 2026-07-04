@@ -101,15 +101,20 @@ model Review {
 }
 
 model User {
-  id        String      @id @default(cuid())
-  name      String
-  email     String      @unique
-  password  String
-  role      String      @default("viewer") // super_admin, admin, editor, viewer
-  active    Boolean     @default(true)
-  token     String?     @unique
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  id             String      @id @default(cuid())
+  name           String
+  email          String      @unique
+  password       String
+  role           String      @default("viewer") // super_admin, admin, editor, viewer
+  active         Boolean     @default(true)
+  token          String?     @unique
+  tokenExpiresAt DateTime?   // Automatic session timeout
+  lastLoginAt    DateTime?
+  loginCount     Int         @default(0)
+  failedAttempts Int         @default(0)
+  lockedUntil    DateTime?   // Account lockout after too many failed logins
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
   createdCategories Category[]   @relation("CategoryCreator")
   createdProducts   Product[]    @relation("ProductCreator")
   auditLogs AuditLog[]

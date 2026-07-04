@@ -26,8 +26,15 @@ async function adminFetch<T>(url: string, options?: RequestInit): Promise<T> {
     ...options,
   });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: "Request failed" }));
-    throw new Error(err.message || `HTTP ${res.status}`);
+    const err = await res.json().catch(() => ({ message: "Request failed", code: "UNKNOWN" }));
+
+    // Auto-logout on session expiry or invalid token
+    if (res.status === 401 && (err.code === "SESSION_EXPIRED" || err.code === "TOKEN_INVALID" || err.code === "AUTH_REQUIRED")) {
+      useShopStore.getState().logout();
+      throw new Error("Session expired. Please log in again.");
+    }
+
+    throw new Error(err.error || err.message || `HTTP ${res.status}`);
   }
   return res.json();
 }
@@ -260,4 +267,41 @@ export function fetchAuditLogs(
   if (params?.search) searchParams.set("search", params.search);
   const query = searchParams.toString();
   return adminFetch(`/api/admin/audit-logs${query ? `?${query}` : ""}`);
+}
+
+// ─── Security Status ─────────────────────────────────────────────────────
+
+export interface SecurityStatus {
+  session: {
+    timeoutHours: number;
+    activeSessions: number;
+    expiredSessions: number;
+  };
+  accounts: {
+    totalUsers: number;
+    activeUsers: number;
+    lockedUsers: number;
+    usersWithFailedAttempts: number;
+  };
+  rateLimiting: {
+    maxFailedAttempts: number;
+    lockoutDurationMinutes: number;
+    recentFailedLogins24h: number;
+    recentSuccessfulLogins24h: number;
+  };
+  audit: {
+    totalLogEntries: number;
+  };
+  infrastructure: {
+    database: string;
+    rlsEnabled: boolean;
+    connectionEncrypted: boolean;
+    hostRegion: string;
+  };
+  headers: Record<string, string | boolean>;
+  checkedAt: string;
+}
+
+export function fetchSecurityStatus(): Promise<{ security: SecurityStatus }> {
+  return adminFetch("/api/admin/security");
 }

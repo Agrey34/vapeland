@@ -39,3 +39,48 @@ Stage Summary:
 - Super admin and admin bypass all RLS policies
 - Setup script: `bun run db:setup` (push schema + apply RLS + seed users)
 - User needs to provide Neon DATABASE_URL and DIRECT_URL in .env
+
+---
+Task ID: 2
+Agent: Main
+Task: Implement security features — session timeout, security headers, rate limiting, security policy view
+
+Work Log:
+- Added to User model: tokenExpiresAt, lastLoginAt, loginCount, failedAttempts, lockedUntil
+- Updated auth.ts: SESSION_TIMEOUT_MS (24h), MAX_FAILED_ATTEMPTS (5), LOCKOUT_DURATION_MS (30min)
+- requireAuth() now checks tokenExpiresAt and returns SESSION_EXPIRED with auto-token-clearing
+- requireAuth() checks lockedUntil and returns 423 ACCOUNT_LOCKED
+- Error codes added to all auth error responses (TOKEN_INVALID, AUTH_REQUIRED, SESSION_EXPIRED, etc.)
+- Rewrote login route with:
+  - In-memory IP-based rate limiter (5 attempts / 15 min window)
+  - DB-level account lockout (5 failed attempts → 30 min lock)
+  - Session timeout (tokenExpiresAt set to 24h from now)
+  - Login tracking (lastLoginAt, loginCount, failedAttempts reset on success)
+  - remainingAttempts countdown in 401 responses
+  - 429 Too Many Requests with Retry-After header
+  - 423 Locked status code
+- Created src/middleware.ts: Security headers middleware
+  - Content-Security-Policy (script-src, style-src, img-src, connect-src, etc.)
+  - X-Frame-Options: DENY (clickjacking prevention)
+  - X-Content-Type-Options: nosniff (MIME sniffing prevention)
+  - Referrer-Policy: strict-origin-when-cross-origin
+  - Permissions-Policy (camera, microphone, geolocation, etc. all blocked)
+  - Strict-Transport-Security (production only, 1-year max-age + preload)
+  - X-DNS-Prefetch-Control: on
+  - X-Powered-By: "Z Vape" (hides Next.js)
+- Updated admin API client: auto-logout on SESSION_EXPIRED, TOKEN_INVALID, AUTH_REQUIRED
+- Created src/app/api/admin/security/route.ts: Security status API endpoint
+- Created src/modules/admin/components/SecurityPolicyView.tsx: Admin Security & Compliance dashboard
+- Added "security" to AdminSection type, RBAC permissions, section permissions, nav items, page router
+- Fixed package.json trailing comma that broke prisma generate
+- Regenerated Prisma client with new User fields
+- Lint: 0 errors, 2 pre-existing warnings
+
+Stage Summary:
+- Automatic session timeout: 24-hour token expiry with auto-cleanup on expiry
+- Account lockout: 5 failed attempts → 30-min IP-level + DB-level lockout
+- Security headers: CSP, X-Frame-Options, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+- Rate limiting: IP-based, 5 attempts per 15-minute window
+- Security & Compliance admin panel showing real-time security posture
+- Secure backups: Neon built-in (point-in-time recovery, branching)
+- Audit trail: Every admin action logged with IP, user agent, changes

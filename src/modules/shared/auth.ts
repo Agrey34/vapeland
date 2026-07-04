@@ -3,6 +3,17 @@ import { type Role, getPermissionsForRole, type Permission } from "@/modules/sha
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomBytes } from "crypto";
 
+// ─── Security Configuration ──────────────────────────────────────────────────
+
+/** Session timeout in milliseconds (default: 24 hours) */
+export const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000;
+
+/** Max failed login attempts before account lockout */
+export const MAX_FAILED_ATTEMPTS = 5;
+
+/** Account lockout duration in milliseconds (default: 30 minutes) */
+export const LOCKOUT_DURATION_MS = 30 * 60 * 1000;
+
 // ─── Password Hashing (SHA-256 + salt, simple for demo) ──────────────────────
 
 export function hashPassword(password: string): string {
@@ -43,6 +54,13 @@ export type AuthResult =
  * Extract and validate auth token from request.
  * Returns { user } on success, or { error: NextResponse } on failure.
  *
+ * Security checks performed:
+ *   1. Token presence
+ *   2. Token validity (exists in DB)
+ *   3. Account active status
+ *   4. Session timeout (tokenExpiresAt)
+ *   5. RBAC permission check
+ *
  * This also sets the PostgreSQL RLS session variables (app.current_role,
  * app.current_user_id, app.rls_bypass) on the database connection so that
  * all subsequent queries in this request are subject to RLS policies.
@@ -65,7 +83,7 @@ export async function requireAuth(
   if (!token) {
     return {
       error: NextResponse.json(
-        { error: "Authentication required. Please log in." },
+        { error: "Authentication required. Please log in.", code: "AUTH_REQUIRED" },
         { status: 401 }
       ),
     };
@@ -78,7 +96,7 @@ export async function requireAuth(
   if (!user) {
     return {
       error: NextResponse.json(
-        { error: "Invalid or expired session. Please log in again." },
+        { error: "Invalid or expired session. Please log in again.", code: "TOKEN_INVALID" },
         { status: 401 }
       ),
     };
@@ -87,8 +105,40 @@ export async function requireAuth(
   if (!user.active) {
     return {
       error: NextResponse.json(
-        { error: "Account is deactivated. Contact an administrator." },
+        { error: "Account is deactivated. Contact an administrator.", code: "ACCOUNT_DEACTIVATED" },
         { status: 403 }
+      ),
+    };
+  }
+
+  // ─── Session Timeout Check ───────────────────────────────────────────────
+  if (user.tokenExpiresAt && new Date() > user.tokenExpiresAt) {
+    // Clear the expired token
+    await db.user.update({
+      where: { id: user.id },
+      data: { token: null, tokenExpiresAt: null },
+    }).catch(() => {});
+
+    return {
+      error: NextResponse.json(
+        { error: "Session expired. Please log in again.", code: "SESSION_EXPIRED" },
+        { status: 401 }
+      ),
+    };
+  }
+
+  // ─── Account Lockout Check ───────────────────────────────────────────────
+  if (user.lockedUntil && new Date() < user.lockedUntil) {
+    const remainingMs = user.lockedUntil.getTime() - Date.now();
+    const remainingMin = Math.ceil(remainingMs / 60_000);
+    return {
+      error: NextResponse.json(
+        {
+          error: `Account temporarily locked due to too many failed login attempts. Try again in ${remainingMin} minute(s).`,
+          code: "ACCOUNT_LOCKED",
+          lockedUntil: user.lockedUntil.toISOString(),
+        },
+        { status: 423 }
       ),
     };
   }
@@ -103,6 +153,7 @@ export async function requireAuth(
         error: NextResponse.json(
           {
             error: "Insufficient permissions.",
+            code: "INSUFFICIENT_PERMISSIONS",
             required: requiredPermissions,
             yourPermissions: permissions,
           },
@@ -113,8 +164,6 @@ export async function requireAuth(
   }
 
   // ─── Set RLS context on the DB connection ──────────────────────────────
-  // This ensures all subsequent Prisma queries in this request are
-  // filtered by PostgreSQL's Row-Level Security policies.
   const rlsContext: RlsContext = { userId: user.id, role };
   await setRlsContext(db, rlsContext);
 
