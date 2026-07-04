@@ -344,3 +344,21 @@ Stage Summary:
 - 4 roles with distinct permission sets: super_admin (17), admin (15), editor (11), viewer (6)
 - All 8 admin API routes protected with appropriate permission checks
 - User management CRUD available to super_admin only
+---
+Task ID: 1
+Agent: main
+Task: AI Auto-Fill Product from Image Upload
+
+Work Log:
+- Created backend API `/api/admin/ai-fill-product/route.ts` using VLM (z-ai-web-dev-sdk) to analyze product images
+- Added `aiFillProduct` function and `AiFilledProduct` type to `admin-api.ts`
+- Rewrote `ProductFormDialog.tsx` with drag-and-drop image upload zone and AI auto-fill button
+- Browser-tested: uploaded box-mod.png, AI correctly identified "Vaporesso Target 20W Pod Mod Kit", set price $49.99/$59.99, categorized as "Pod Systems", generated 7 relevant tags
+- Fixed floating-point precision on prices (rounded to 2 decimals)
+- Fixed blob URL not being set as product image (non-persistent)
+
+Stage Summary:
+- Feature fully working: upload image → AI analyzes → all form fields auto-filled
+- Backend uses VLM with detailed vape-specific prompt including category context
+- Frontend shows drag-and-drop zone with preview, loading state, and one-click auto-fill
+- Only available on "Add Product" (not shown when editing existing products)

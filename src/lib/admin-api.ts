@@ -264,6 +264,43 @@ export function deleteAdminReview(id: string): Promise<{ success: boolean }> {
   return adminFetch(`/api/admin/reviews?id=${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
+// ─── AI Product Fill ──────────────────────────────────────────────────────────
+
+export interface AiFilledProduct {
+  name: string;
+  slug: string;
+  shortDesc: string;
+  description: string;
+  price: number;
+  compareAtPrice: number | null;
+  categoryId: string;
+  stock: number;
+  tags: string;
+  featured: boolean;
+  isBestSeller: boolean;
+  isNewArrival: boolean;
+}
+
+export async function aiFillProduct(
+  imageBase64: string,
+  mimeType: string
+): Promise<{ product: AiFilledProduct }> {
+  const token = useShopStore.getState().authToken;
+  const res = await fetch("/api/admin/ai-fill-product", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ image: imageBase64, mimeType }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: "AI fill failed" }));
+    throw new Error(err.error || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
 // ─── Users ───────────────────────────────────────────────────────────────────
 
 export function fetchAdminUsers(

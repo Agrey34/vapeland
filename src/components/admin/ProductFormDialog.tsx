@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Upload, X, Sparkles, Loader2, ImageIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,7 @@ import {
   fetchAdminCategories,
   createAdminProduct,
   updateAdminProduct,
+  aiFillProduct,
   type AdminProduct,
 } from "@/lib/admin-api";
 
@@ -106,6 +108,28 @@ export default function ProductFormDialog({
     },
   });
 
+  // ─── AI Auto-Fill State ────────────────────────────────────────────────────
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [imageMimeType, setImageMimeType] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const resetImageState = useCallback(() => {
+    setPreviewUrl(null);
+    setImageBase64(null);
+    setImageMimeType(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, []);
+
+  // Clean up preview URL when dialog closes
+  useEffect(() => {
+    if (!open) {
+      resetImageState();
+    }
+  }, [open, resetImageState]);
+
   // Populate form when editing
   useEffect(() => {
     if (product && open) {
@@ -153,6 +177,95 @@ export default function ProductFormDialog({
     }
   }, [nameValue, form, product]);
 
+  // ─── Image Handling ────────────────────────────────────────────────────────
+
+  const processFile = useCallback((file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload an image file");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image must be under 10MB");
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    setImageMimeType(file.type);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // Strip the data URI prefix to get raw base64
+      const base64 = result.split(",")[1];
+      setImageBase64(base64);
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) processFile(file);
+  };
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+      const file = e.dataTransfer.files?.[0];
+      if (file) processFile(file);
+    },
+    [processFile]
+  );
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => setIsDragging(false);
+
+  // ─── AI Fill ────────────────────────────────────────────────────────────────
+
+  const handleAiFill = async () => {
+    if (!imageBase64 || !imageMimeType) {
+      toast.error("Please upload an image first");
+      return;
+    }
+
+    setAiLoading(true);
+    try {
+      const { product: filled } = await aiFillProduct(imageBase64, imageMimeType);
+
+      // Map categoryId slug to actual category ID
+      const catId =
+        categories.find((c) => c.slug === filled.categoryId)?.id ?? categories[0]?.id ?? "";
+
+      form.setValue("name", filled.name);
+      slugManual.current = true; // AI sets slug directly
+      form.setValue("slug", filled.slug);
+      form.setValue("shortDesc", filled.shortDesc);
+      form.setValue("description", filled.description);
+      form.setValue("price", filled.price);
+      form.setValue("compareAtPrice", filled.compareAtPrice);
+      form.setValue("categoryId", catId);
+      form.setValue("stock", filled.stock);
+      form.setValue("tags", filled.tags);
+      form.setValue("featured", filled.featured);
+      form.setValue("isBestSeller", filled.isBestSeller);
+      form.setValue("isNewArrival", filled.isNewArrival);
+
+      toast.success("AI filled all product details!");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "AI fill failed";
+      toast.error(msg);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // ─── Submit ────────────────────────────────────────────────────────────────
+
   const createMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => createAdminProduct(data),
     onSuccess: () => {
@@ -184,7 +297,6 @@ export default function ProductFormDialog({
         : null,
     };
 
-    // Validate images JSON
     try {
       JSON.parse(values.images);
     } catch {
@@ -215,6 +327,122 @@ export default function ProductFormDialog({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* ─── AI Auto-Fill Section (only for new products) ──────────────── */}
+            {!isEditing && (
+              <div className="rounded-lg border border-dashed border-primary/40 bg-primary/5 p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <Sparkles size={18} className="text-primary" />
+                  <span className="text-sm font-semibold text-primary">
+                    AI Auto-Fill from Image
+                  </span>
+                </div>
+                <p className="mb-3 text-xs text-muted-foreground">
+                  Upload a product photo and AI will automatically fill in all the details below.
+                </p>
+
+                {/* Drop Zone */}
+                <div
+                  onDrop={handleDrop}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onClick={() => !aiLoading && fileInputRef.current?.click()}
+                  className={`relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
+                    isDragging
+                      ? "border-primary bg-primary/10"
+                      : previewUrl
+                        ? "border-primary/30 bg-background"
+                        : "border-muted-foreground/25 bg-muted/50 hover:border-primary/50 hover:bg-muted"
+                  } ${aiLoading ? "pointer-events-none opacity-60" : ""}`}
+                  style={{ minHeight: previewUrl ? "140px" : "120px" }}
+                >
+                  {previewUrl ? (
+                    <div className="relative flex flex-col items-center gap-2 p-3">
+                      <img
+                        src={previewUrl}
+                        alt="Upload preview"
+                        className="max-h-28 rounded-md object-contain"
+                      />
+                      {!aiLoading && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            resetImageState();
+                          }}
+                          className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90"
+                        >
+                          <X size={14} />
+                        </button>
+                      )}
+                      {aiLoading && (
+                        <p className="text-xs text-primary font-medium animate-pulse">
+                          Analyzing product...
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 p-4">
+                      <div className="rounded-full bg-primary/10 p-3">
+                        <ImageIcon size={24} className="text-primary" />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-medium">
+                          Drop an image here or click to browse
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          PNG, JPG, WebP up to 10MB
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleFileSelect}
+                />
+
+                {/* AI Fill Button */}
+                <div className="mt-3 flex items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    disabled={!imageBase64 || aiLoading}
+                    onClick={handleAiFill}
+                    className="gap-2"
+                  >
+                    {aiLoading ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={14} />
+                        Auto-Fill with AI
+                      </>
+                    )}
+                  </Button>
+                  {previewUrl && !aiLoading && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={resetImageState}
+                      className="text-muted-foreground"
+                    >
+                      <X size={14} className="mr-1" />
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
