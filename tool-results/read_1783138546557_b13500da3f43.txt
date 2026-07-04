@@ -1,0 +1,611 @@
+     1→import { db } from "@/lib/db";
+     2→import { NextResponse } from "next/server";
+     3→import { hashPassword } from "@/lib/auth";
+     4→
+     5→const categories = [
+     6→  {
+     7→    name: "Box Mods",
+     8→    slug: "box-mods",
+     9→    description:
+    10→      "Powerful and customizable box mod vape devices for advanced vapers who want full control over wattage, temperature, and airflow.",
+    11→    featured: true,
+    12→    sortOrder: 1,
+    13→  },
+    14→  {
+    15→    name: "Pod Systems",
+    16→    slug: "pod-systems",
+    17→    description:
+    18→      "Compact and easy-to-use pod systems perfect for beginners and on-the-go vaping. Refillable or pre-filled pod options available.",
+    19→    featured: true,
+    20→    sortOrder: 2,
+    21→  },
+    22→  {
+    23→    name: "E-Liquids",
+    24→    slug: "e-liquids",
+    25→    description:
+    26→      "Premium e-liquids in every flavor imaginable — from fruity blends and desserts to menthol and tobacco. Available in various nicotine strengths.",
+    27→    featured: true,
+    28→    sortOrder: 3,
+    29→  },
+    30→  {
+    31→    name: "Disposables",
+    32→    slug: "disposables",
+    33→    description:
+    34→      "Hassle-free disposable vapes with no charging or refilling needed. Just open, puff, and enjoy. Available in thousands of puffs.",
+    35→    featured: true,
+    36→    sortOrder: 4,
+    37→  },
+    38→  {
+    39→    name: "Accessories",
+    40→    slug: "accessories",
+    41→    description:
+    42→      "Everything you need to keep your vape running — replacement coils, batteries, chargers, cases, and more.",
+    43→    featured: true,
+    44→    sortOrder: 5,
+    45→  },
+    46→  {
+    47→    name: "CBD Vapes",
+    48→    slug: "cbd-vapes",
+    49→    description:
+    50→      "CBD-infused vaping products for wellness and relaxation. Lab-tested, hemp-derived CBD in convenient vape pens and pods.",
+    51→    featured: true,
+    52→    sortOrder: 6,
+    53→  },
+    54→];
+    55→
+    56→const products = [
+    57→  // Box Mods
+    58→  {
+    59→    name: "ThunderStorm 200W Box Mod",
+    60→    slug: "thunderstorm-200w-box-mod",
+    61→    description:
+    62→      "Unleash massive clouds with the ThunderStorm 200W Box Mod. This dual-battery powerhouse features a vibrant 1.3-inch TFT color display, adjustable wattage up to 200W, and a comprehensive temperature control suite supporting Ni200, Ti, SS316, and TCR modes. The zinc alloy chassis with carbon fiber inlays feels premium in hand, while the intuitive UI makes it easy to dial in your perfect vape. Compatible with 25mm atomizers without overhang.",
+    63→    shortDesc: "200W dual battery, TFT display, full TC suite",
+    64→    price: 89.99,
+    65→    compareAtPrice: 119.99,
+    66→    images: JSON.stringify(["/images/box-mod.png"]),
+    67→    categorySlug: "box-mods",
+    68→    rating: 4.7,
+    69→    reviewCount: 234,
+    70→    stock: 45,
+    71→    featured: true,
+    72→    isBestSeller: true,
+    73→    isNewArrival: false,
+    74→    tags: JSON.stringify(["box mod", "200w", "temperature control", "dual battery"]),
+    75→  },
+    76→  {
+    77→    name: "CloudRider Pro Vape Kit",
+    78→    slug: "cloudrider-pro-vape-kit",
+    79→    description:
+    80→      "The CloudRider Pro is the ultimate all-in-one vape kit for intermediate to advanced vapers. Featuring a 3000mAh built-in battery, 100W max output, and the included CloudTank sub-ohm tank with mesh coils rated for 0.15Ω. The kit delivers exceptional flavor and dense vapor production. USB-C fast charging gets you back to vaping in under an hour. Available in 6 stunning colorways.",
+    81→    shortDesc: "100W kit, 3000mAh battery, includes sub-ohm tank",
+    82→    price: 129.99,
+    83→    compareAtPrice: null,
+    84→    images: JSON.stringify(["/images/box-mod.png"]),
+    85→    categorySlug: "box-mods",
+    86→    rating: 4.5,
+    87→    reviewCount: 156,
+    88→    stock: 30,
+    89→    featured: true,
+    90→    isBestSeller: false,
+    91→    isNewArrival: true,
+    92→    tags: JSON.stringify(["vape kit", "sub-ohm", "mesh coil", "usb-c"]),
+    93→  },
+    94→  {
+    95→    name: "VortexX 150W TC Mod",
+    96→    slug: "vortexx-150w-tc-mod",
+    97→    description:
+    98→      "The VortexX 150W brings precision temperature control vaping to a sleek, pocket-friendly form factor. Powered by a single 21700 battery (included), this mod offers 150W of power and supports wattage, bypass, and three TC modes. The 0.96-inch OLED screen displays all your settings clearly. Crafted from durable aluminum alloy with a soft-touch finish for a comfortable grip during extended sessions.",
+    99→    shortDesc: "150W single 21700, OLED screen, compact design",
+   100→    price: 74.99,
+   101→    compareAtPrice: null,
+   102→    images: JSON.stringify(["/images/box-mod.png"]),
+   103→    categorySlug: "box-mods",
+   104→    rating: 4.4,
+   105→    reviewCount: 98,
+   106→    stock: 60,
+   107→    featured: false,
+   108→    isBestSeller: false,
+   109→    isNewArrival: true,
+   110→    tags: JSON.stringify(["tc mod", "150w", "compact", "21700 battery"]),
+   111→  },
+   112→  {
+   113→    name: "Inferno Dual Battery Mod",
+   114→    slug: "inferno-dual-battery-mod",
+   115→    description:
+   116→      "Built for cloud chasers and flavor chasers alike, the Inferno Dual Battery Mod delivers up to 230W of raw power. The ergonomic design fits naturally in your hand, and the 2-inch color touchscreen provides an intuitive interface for adjusting all settings. Supports VW, VV, TC-SS, TC-TI, TC-NI, TCR, and bypass modes. Includes a silicone protective sleeve and USB-C cable.",
+   117→    shortDesc: "230W dual battery, 2\" touchscreen, 7 output modes",
+   118→    price: 99.99,
+   119→    compareAtPrice: null,
+   120→    images: JSON.stringify(["/images/box-mod.png"]),
+   121→    categorySlug: "box-mods",
+   122→    rating: 4.6,
+   123→    reviewCount: 187,
+   124→    stock: 35,
+   125→    featured: false,
+   126→    isBestSeller: true,
+   127→    isNewArrival: false,
+   128→    tags: JSON.stringify(["dual battery", "touchscreen", "230w", "cloud chaser"]),
+   129→  },
+   130→
+   131→  // Pod Systems
+   132→  {
+   133→    name: "SlimPod Ultra Pod Kit",
+   134→    slug: "slimpod-ultra-pod-kit",
+   135→    description:
+   136→      "The SlimPod Ultra redefines portable vaping with its ultra-thin profile and powerful performance. The 1000mAh battery lasts all day, while the 3ml refillable pods feature a built-in 1.0Ω mesh coil for outstanding flavor. Draw-activated with no buttons to fiddle with — just inhale and enjoy. The magnetic pod connection ensures a secure fit and easy swapping. USB-C charging with LED indicator.",
+   137→    shortDesc: "1000mAh, 3ml refillable pods, draw-activated",
+   138→    price: 39.99,
+   139→    compareAtPrice: 54.99,
+   140→    images: JSON.stringify(["/images/pod-system.png"]),
+   141→    categorySlug: "pod-systems",
+   142→    rating: 4.8,
+   143→    reviewCount: 312,
+   144→    stock: 120,
+   145→    featured: true,
+   146→    isBestSeller: true,
+   147→    isNewArrival: false,
+   148→    tags: JSON.stringify(["pod kit", "refillable", "draw-activated", "ultra portable"]),
+   149→  },
+   150→  {
+   151→    name: "NanoPuff Closed Pod System",
+   152→    slug: "nanopuff-closed-pod-system",
+   153→    description:
+   154→      "Perfect for beginners, the NanoPuff uses convenient pre-filled pods with no mess or maintenance. Each pod contains 2ml of 5% nicotine salt e-liquid and lasts approximately 500 puffs. The device features a 400mAh battery, smooth auto-draw activation, and a sleek matte finish. Simply pop in a pod and you're ready to go. Available in 12+ flavors.",
+   155→    shortDesc: "Pre-filled pods, 5% nicotine salt, beginner-friendly",
+   156→    price: 29.99,
+   157→    compareAtPrice: null,
+   158→    images: JSON.stringify(["/images/pod-system.png"]),
+   159→    categorySlug: "pod-systems",
+   160→    rating: 4.3,
+   161→    reviewCount: 445,
+   162→    stock: 200,
+   163→    featured: false,
+   164→    isBestSeller: false,
+   165→    isNewArrival: true,
+   166→    tags: JSON.stringify(["closed pod", "nicotine salt", "beginner", "pre-filled"]),
+   167→  },
+   168→  {
+   169→    name: "AirFlow Open Pod Device",
+   170→    slug: "airflow-open-pod-device",
+   171→    description:
+   172→      "The AirFlow gives you the freedom to use any e-liquid with its refillable 2.5ml pods. The adjustable airflow system lets you choose between a tight MTL draw or a looser restricted DTL vape. Powered by an 800mAh battery with passthrough charging, so you can vape while it charges. The side-fill design makes refilling clean and simple. Compatible with both freebase and salt nic e-liquids.",
+   173→    shortDesc: "Adjustable airflow, refillable 2.5ml pod, passthrough charging",
+   174→    price: 44.99,
+   175→    compareAtPrice: null,
+   176→    images: JSON.stringify(["/images/pod-system.png"]),
+   177→    categorySlug: "pod-systems",
+   178→    rating: 4.5,
+   179→    reviewCount: 267,
+   180→    stock: 80,
+   181→    featured: false,
+   182→    isBestSeller: true,
+   183→    isNewArrival: false,
+   184→    tags: JSON.stringify(["open pod", "adjustable airflow", "MTL", "passthrough"]),
+   185→  },
+   186→  {
+   187→    name: "StealthPod Mini Kit",
+   188→    slug: "stealthpod-mini-kit",
+   189→    description:
+   190→      "True to its name, the StealthPod Mini is one of the smallest pod systems on the market. Measuring just 95mm x 20mm x 12mm, it slips effortlessly into any pocket. Despite its tiny size, it packs a 600mAh battery and features a 1.5ml refillable pod with a 0.8Ω coil. The minimalist design with no buttons provides a pure draw-activated experience. Perfect for stealth vaping on the go.",
+   191→    shortDesc: "Ultra-compact 95mm, 600mAh, no-button design",
+   192→    price: 34.99,
+   193→    compareAtPrice: null,
+   194→    images: JSON.stringify(["/images/pod-system.png"]),
+   195→    categorySlug: "pod-systems",
+   196→    rating: 4.2,
+   197→    reviewCount: 178,
+   198→    stock: 150,
+   199→    featured: true,
+   200→    isBestSeller: false,
+   201→    isNewArrival: false,
+   202→    tags: JSON.stringify(["mini pod", "stealth", "ultra compact", "draw-activated"]),
+   203→  },
+   204→
+   205→  // E-Liquids
+   206→  {
+   207→    name: "Mystic Mango E-Liquid 60ml",
+   208→    slug: "mystic-mango-e-liquid-60ml",
+   209→    description:
+   210→      "Escape to a tropical paradise with Mystic Mango. This vibrant e-liquid captures the essence of ripe, juicy mangoes blended with a hint of creamy coconut. Made with premium USP-grade propylene glycol and vegetable glycerin in a 70/30 VG/PG ratio for massive clouds and intense flavor. Available in 0mg, 3mg, and 6mg nicotine strengths. Childproof cap and tamper-evident seal.",
+   211→    shortDesc: "Mango coconut blend, 70/30 VG/PG, 60ml bottle",
+   212→    price: 19.99,
+   213→    compareAtPrice: null,
+   214→    images: JSON.stringify(["/images/e-liquid.png"]),
+   215→    categorySlug: "e-liquids",
+   216→    rating: 4.8,
+   217→    reviewCount: 567,
+   218→    stock: 300,
+   219→    featured: true,
+   220→    isBestSeller: true,
+   221→    isNewArrival: false,
+   222→    tags: JSON.stringify(["e-liquid", "mango", "tropical", "fruit", "70VG"]),
+   223→  },
+   224→  {
+   225→    name: "Arctic Ice Menthol 60ml",
+   226→    slug: "arctic-ice-menthol-60ml",
+   227→    description:
+   228→      "Cool down with Arctic Ice Menthol, the ultimate refreshing vape. A crisp, clean menthol flavor that delivers an icy blast with every puff. Perfect as an all-day vape or mixed with fruit flavors for a chilled twist. Formulated with high-quality menthol crystals and premium base liquids. 70/30 VG/PG ratio. Available in 0mg, 3mg, 6mg, and 12mg nicotine strengths.",
+   229→    shortDesc: "Pure menthol blast, 70/30 VG/PG, 60ml bottle",
+   230→    price: 17.99,
+   231→    compareAtPrice: null,
+   232→    images: JSON.stringify(["/images/e-liquid.png"]),
+   233→    categorySlug: "e-liquids",
+   234→    rating: 4.6,
+   235→    reviewCount: 389,
+   236→    stock: 250,
+   237→    featured: false,
+   238→    isBestSeller: true,
+   239→    isNewArrival: false,
+   240→    tags: JSON.stringify(["e-liquid", "menthol", "ice", "refreshing", "all-day vape"]),
+   241→  },
+   242→  {
+   243→    name: "Blue Razz Explosion 100ml",
+   244→    slug: "blue-razz-explosion-100ml",
+   245→    description:
+   246→      "Get ready for a flavor explosion with Blue Razz! This best-selling e-liquid combines sweet blue raspberry with a tangy sour kick that'll make your taste buds dance. The 100ml chubby gorilla bottle is perfect for heavy vapers, offering incredible value. 80/20 VG/PG ratio for maximum cloud production. Only available in 3mg nicotine. Made in an ISO-certified clean room facility.",
+   247→    shortDesc: "Blue raspberry sour, 80/20 VG/PG, 100ml value size",
+   248→    price: 24.99,
+   249→    compareAtPrice: null,
+   250→    images: JSON.stringify(["/images/e-liquid.png"]),
+   251→    categorySlug: "e-liquids",
+   252→    rating: 4.7,
+   253→    reviewCount: 423,
+   254→    stock: 180,
+   255→    featured: true,
+   256→    isBestSeller: false,
+   257→    isNewArrival: true,
+   258→    tags: JSON.stringify(["e-liquid", "blue razz", "sour", "100ml", "value", "80VG"]),
+   259→  },
+   260→  {
+   261→    name: "Tropical Paradise Bundle 3x60ml",
+   262→    slug: "tropical-paradise-bundle-3x60ml",
+   263→    description:
+   264→      "Can't decide on just one flavor? The Tropical Paradise Bundle gives you three 60ml bottles of our most popular tropical e-liquids: Mystic Mango, Pineapple Punch, and Coconut Breeze. Each bottle features the same premium 70/30 VG/PG formula with your choice of nicotine strength. Save 20% compared to buying individually. Perfect for trying new flavors or stocking up on your favorites.",
+   265→    shortDesc: "3 tropical flavors, 3x60ml, save 20% bundle deal",
+   266→    price: 49.99,
+   267→    compareAtPrice: 59.97,
+   268→    images: JSON.stringify(["/images/e-liquid.png"]),
+   269→    categorySlug: "e-liquids",
+   270→    rating: 4.9,
+   271→    reviewCount: 198,
+   272→    stock: 75,
+   273→    featured: false,
+   274→    isBestSeller: false,
+   275→    isNewArrival: true,
+   276→    tags: JSON.stringify(["e-liquid", "bundle", "tropical", "value pack", "3-pack"]),
+   277→  },
+   278→
+   279→  // Disposables
+   280→  {
+   281→    name: "PuffBar 5000 Disposable",
+   282→    slug: "puffbar-5000-disposable",
+   283→    description:
+   284→      "The PuffBar 5000 delivers an incredible 5000 puffs of smooth, flavorful vapor in a sleek disposable device. Pre-filled with 13ml of 5% nicotine salt e-liquid and powered by a 650mAh rechargeable battery via USB-C. Features a mesh coil for enhanced flavor production. Choose from over 20 delicious flavors including Blue Razz Ice, Watermelon Lush, and Strawberry Banana. No maintenance required — just vape and dispose.",
+   285→    shortDesc: "5000 puffs, 13ml, 5% nic salt, rechargeable USB-C",
+   286→    price: 14.99,
+   287→    compareAtPrice: null,
+   288→    images: JSON.stringify(["/images/disposable.png"]),
+   289→    categorySlug: "disposables",
+   290→    rating: 4.5,
+   291→    reviewCount: 892,
+   292→    stock: 500,
+   293→    featured: true,
+   294→    isBestSeller: true,
+   295→    isNewArrival: false,
+   296→    tags: JSON.stringify(["disposable", "5000 puffs", "rechargeable", "nicotine salt"]),
+   297→  },
+   298→  {
+   299→    name: "Crystal Clear 6000 Puffs",
+   300→    slug: "crystal-clear-6000-puffs",
+   301→    description:
+   302→      "See your e-liquid level at a glance with the Crystal Clear's transparent casing. This stylish disposable delivers up to 6000 puffs and features a unique dual mesh coil system for consistently rich flavor from the first puff to the last. Pre-filled with 15ml of premium 5% nicotine salt e-liquid. The 850mAh battery ensures reliable performance throughout. Available in 15+ vibrant colors and flavors.",
+   303→    shortDesc: "6000 puffs, transparent design, dual mesh coil",
+   304→    price: 18.99,
+   305→    compareAtPrice: null,
+   306→    images: JSON.stringify(["/images/disposable.png"]),
+   307→    categorySlug: "disposables",
+   308→    rating: 4.6,
+   309→    reviewCount: 567,
+   310→    stock: 350,
+   311→    featured: true,
+   312→    isBestSeller: false,
+   313→    isNewArrival: true,
+   314→    tags: JSON.stringify(["disposable", "6000 puffs", "transparent", "mesh coil"]),
+   315→  },
+   316→  {
+   317→    name: "Funky Republic Ti7000",
+   318→    slug: "funky-republic-ti7000",
+   319→    description:
+   320→      "The Funky Republic Ti7000 combines premium design with exceptional performance. Its smart LED display shows both e-liquid level and battery life at a glance. With 7000 puffs, a 17ml e-liquid capacity, and a 600mAh rechargeable battery, this disposable lasts longer than most. The Quaq tech mesh coil delivers consistently smooth flavor. ergonomic mouthpiece design for comfortable all-day use.",
+   321→    shortDesc: "7000 puffs, LED display, Quaq mesh coil, 17ml",
+   322→    price: 16.99,
+   323→    compareAtPrice: null,
+   324→    images: JSON.stringify(["/images/disposable.png"]),
+   325→    categorySlug: "disposables",
+   326→    rating: 4.7,
+   327→    reviewCount: 734,
+   328→    stock: 400,
+   329→    featured: false,
+   330→    isBestSeller: true,
+   331→    isNewArrival: false,
+   332→    tags: JSON.stringify(["disposable", "7000 puffs", "LED display", "Quaq tech"]),
+   333→  },
+   334→  {
+   335→    name: "ElfBar BC5000 Ultra",
+   336→    slug: "elfbar-bc5000-ultra",
+   337→    description:
+   338→      "The fan-favorite ElfBar BC5000 Ultra delivers up to 5000 puffs in a compact, pocket-friendly design. Featuring a 650mAh rechargeable battery, 13ml pre-filled e-liquid capacity, and dual mesh coil technology for enhanced flavor. The gradient colored body looks stunning and comes in 25+ flavors. USB-C fast charging means less downtime. 5% nicotine salt for a satisfying throat hit.",
+   339→    shortDesc: "5000 puffs, dual mesh coil, 25+ flavors, USB-C",
+   340→    price: 15.99,
+   341→    compareAtPrice: null,
+   342→    images: JSON.stringify(["/images/disposable.png"]),
+   343→    categorySlug: "disposables",
+   344→    rating: 4.4,
+   345→    reviewCount: 1023,
+   346→    stock: 600,
+   347→    featured: false,
+   348→    isBestSeller: false,
+   349→    isNewArrival: true,
+   350→    tags: JSON.stringify(["disposable", "elfbar", "5000 puffs", "gradient", "fast charge"]),
+   351→  },
+   352→
+   353→  // Accessories
+   354→  {
+   355→    name: "Premium Coil Pack (5pc)",
+   356→    slug: "premium-coil-pack-5pc",
+   357→    description:
+   358→      "Keep your tank performing at its best with our Premium Coil Pack. This 5-pack of replacement mesh coils is compatible with most sub-ohm tanks and delivers exceptional flavor and vapor production. Available in 0.15Ω (direct lung) and 0.3Ω (restricted lung) resistances. Each coil is rated for 40-80W and features organic cotton wicking for pure, clean flavor. Factory-sealed for freshness.",
+   359→    shortDesc: "5-pack mesh coils, 0.15Ω or 0.3Ω, organic cotton",
+   360→    price: 19.99,
+   361→    compareAtPrice: null,
+   362→    images: JSON.stringify(["/images/accessories.png"]),
+   363→    categorySlug: "accessories",
+   364→    rating: 4.6,
+   365→    reviewCount: 456,
+   366→    stock: 200,
+   367→    featured: false,
+   368→    isBestSeller: true,
+   369→    isNewArrival: false,
+   370→    tags: JSON.stringify(["coils", "replacement", "mesh coil", "sub-ohm", "5-pack"]),
+   371→  },
+   372→  {
+   373→    name: "Vape Battery 3000mAh",
+   374→    slug: "vape-battery-3000mah",
+   375→    description:
+   376→      "Power your mod with confidence using our high-drain 3000mAh 18650 lithium battery. Tested and rated for continuous discharge up to 30A, making it ideal for high-wattage vaping. Features built-in protections against overcharging, over-discharging, and short circuits. Flat top design compatible with most box mods. Each battery is individually tested and comes with a protective plastic case.",
+   377→    shortDesc: "18650 3000mAh, 30A continuous discharge, protected",
+   378→    price: 24.99,
+   379→    compareAtPrice: null,
+   380→    images: JSON.stringify(["/images/accessories.png"]),
+   381→    categorySlug: "accessories",
+   382→    rating: 4.8,
+   383→    reviewCount: 234,
+   384→    stock: 100,
+   385→    featured: true,
+   386→    isBestSeller: false,
+   387→    isNewArrival: false,
+   388→    tags: JSON.stringify(["battery", "18650", "3000mAh", "high-drain", "30A"]),
+   389→  },
+   390→  {
+   391→    name: "Deluxe Carrying Case",
+   392→    slug: "deluxe-carrying-case",
+   393→    description:
+   394→      "Protect your investment with our Deluxe Carrying Case. The hard-shell EVA exterior provides excellent drop protection, while the customizable foam interior molds to fit your specific device, bottles, and accessories. Features a secure zipper closure, mesh pocket for small items, and an elastic strap to hold your mod in place. Compact enough for a jacket pocket yet spacious enough for a full setup.",
+   395→    shortDesc: "Hard-shell EVA, customizable foam, fits full setup",
+   396→    price: 29.99,
+   397→    compareAtPrice: null,
+   398→    images: JSON.stringify(["/images/accessories.png"]),
+   399→    categorySlug: "accessories",
+   400→    rating: 4.3,
+   401→    reviewCount: 145,
+   402→    stock: 60,
+   403→    featured: false,
+   404→    isBestSeller: false,
+   405→    isNewArrival: true,
+   406→    tags: JSON.stringify(["case", "carrying", "EVA", "protection", "travel"]),
+   407→  },
+   408→  {
+   409→    name: "USB-C Fast Charger",
+   410→    slug: "usb-c-fast-charger",
+   411→    description:
+   412→      "Charge your vape batteries faster with our USB-C Fast Charger. Compatible with all USB-C chargeable devices, this charger supports up to 2A charging current for rapid battery replenishment. Features intelligent charging IC that automatically stops when batteries are full, preventing overcharging. The compact design plugs directly into any USB-C port or power adapter. LED indicator shows charging status.",
+   413→    shortDesc: "USB-C 2A, smart charging IC, LED indicator",
+   414→    price: 12.99,
+   415→    compareAtPrice: null,
+   416→    images: JSON.stringify(["/images/accessories.png"]),
+   417→    categorySlug: "accessories",
+   418→    rating: 4.4,
+   419→    reviewCount: 321,
+   420→    stock: 150,
+   421→    featured: false,
+   422→    isBestSeller: true,
+   423→    isNewArrival: false,
+   424→    tags: JSON.stringify(["charger", "USB-C", "fast charging", "smart IC", "2A"]),
+   425→  },
+   426→
+   427→  // CBD Vapes
+   428→  {
+   429→    name: "Calm CBD Vape Pen 500mg",
+   430→    slug: "calm-cbd-vape-pen-500mg",
+   431→    description:
+   432→      "Find your calm with our premium CBD Vape Pen. Each disposable pen contains 500mg of broad-spectrum CBD extract derived from organically grown US hemp. The natural terpene blend delivers a smooth, earthy flavor with subtle botanical notes. No THC, no fillers — just pure CBD goodness. Draws approximately 300 puffs. Lab-tested with Certificate of Analysis available. Compact and discreet for on-the-go wellness.",
+   433→    shortDesc: "500mg broad-spectrum CBD, 0% THC, 300 puffs",
+   434→    price: 34.99,
+   435→    compareAtPrice: null,
+   436→    images: JSON.stringify(["/images/cbd-vape.png"]),
+   437→    categorySlug: "cbd-vapes",
+   438→    rating: 4.7,
+   439→    reviewCount: 189,
+   440→    stock: 80,
+   441→    featured: true,
+   442→    isBestSeller: false,
+   443→    isNewArrival: false,
+   444→    tags: JSON.stringify(["CBD", "broad-spectrum", "wellness", "disposable", "0% THC"]),
+   445→  },
+   446→  {
+   447→    name: "Pure CBD E-Liquid 1000mg 30ml",
+   448→    slug: "pure-cbd-e-liquid-1000mg-30ml",
+   449→    description:
+   450→      "Our highest potency CBD e-liquid, packed with 1000mg of full-spectrum CBD in every 30ml bottle. Formulated with MCT oil as the carrier for maximum CBD absorption. The natural hemp flavor is smooth and clean. 50/50 VG/PG ratio works perfectly in any tank or pod system. Third-party lab tested for potency and purity. Available in Natural, Mint, and Lavender flavors. Zero THC.",
+   451→    shortDesc: "1000mg full-spectrum CBD, 30ml, MCT carrier oil",
+   452→    price: 44.99,
+   453→    compareAtPrice: null,
+   454→    images: JSON.stringify(["/images/cbd-vape.png"]),
+   455→    categorySlug: "cbd-vapes",
+   456→    rating: 4.8,
+   457→    reviewCount: 276,
+   458→    stock: 60,
+   459→    featured: false,
+   460→    isBestSeller: true,
+   461→    isNewArrival: false,
+   462→    tags: JSON.stringify(["CBD", "full-spectrum", "1000mg", "MCT oil", "lab tested"]),
+   463→  },
+   464→  {
+   465→    name: "Sleep Well CBD Disposable",
+   466→    slug: "sleep-well-cbd-disposable",
+   467→    description:
+   468→      "Drift off naturally with our Sleep Well CBD Disposable. Infused with 400mg CBD plus added melatonin, chamomile extract, and lavender terpenes specifically chosen to promote relaxation and restful sleep. The draw-activated device requires no buttons or settings — simply inhale 15-20 minutes before bed. Each pen provides approximately 250 puffs. Non-habit forming and drug-free alternative for better sleep.",
+   469→    shortDesc: "400mg CBD + melatonin, chamomile, lavender, sleep aid",
+   470→    price: 39.99,
+   471→    compareAtPrice: null,
+   472→    images: JSON.stringify(["/images/cbd-vape.png"]),
+   473→    categorySlug: "cbd-vapes",
+   474→    rating: 4.5,
+   475→    reviewCount: 134,
+   476→    stock: 50,
+   477→    featured: false,
+   478→    isBestSeller: false,
+   479→    isNewArrival: true,
+   480→    tags: JSON.stringify(["CBD", "sleep", "melatonin", "chamomile", "lavender", "wellness"]),
+   481→  },
+   482→  {
+   483→    name: "Full Spectrum CBD Pod 2-Pack",
+   484→    slug: "full-spectrum-cbd-pod-2-pack",
+   485→    description:
+   486→      "Compatible with most open-pod systems, our Full Spectrum CBD Pods make it easy to get your daily CBD. Each 2-pack contains two 1.5ml pods with 250mg of full-spectrum CBD per pod (500mg total). The 1.2Ω ceramic coil ensures consistent flavor and smooth vapor production. Features a natural hemp flavor with subtle earthy undertones. Third-party tested, GMP certified, and made from US-grown hemp.",
+   487→    shortDesc: "2-pack, 250mg CBD per pod, ceramic coil, open-pod compatible",
+   488→    price: 29.99,
+   489→    compareAtPrice: null,
+   490→    images: JSON.stringify(["/images/cbd-vape.png"]),
+   491→    categorySlug: "cbd-vapes",
+   492→    rating: 4.6,
+   493→    reviewCount: 98,
+   494→    stock: 70,
+   495→    featured: true,
+   496→    isBestSeller: false,
+   497→    isNewArrival: false,
+   498→    tags: JSON.stringify(["CBD", "pod", "full-spectrum", "ceramic coil", "GMP"]),
+   499→  },
+   500→];
+   501→
+   502→const reviews = [
+   503→  // Box Mod reviews
+   504→  { productSlug: "thunderstorm-200w-box-mod", rating: 5, author: "Mike T.", comment: "This mod is an absolute beast. The TC mode is spot-on and the battery life is incredible. Best box mod I've owned." },
+   505→  { productSlug: "thunderstorm-200w-box-mod", rating: 4, author: "Alex R.", comment: "Great build quality and the screen is easy to read. Only wish it came with a carrying case." },
+   506→  { productSlug: "cloudrider-pro-vape-kit", rating: 5, author: "Jordan K.", comment: "Perfect starter kit for anyone getting into sub-ohm vaping. The included tank is excellent." },
+   507→  { productSlug: "inferno-dual-battery-mod", rating: 4, author: "Chris P.", comment: "The touchscreen is responsive and the 230W is more than enough. Solid mod for the price." },
+   508→  { productSlug: "vortexx-150w-tc-mod", rating: 5, author: "Sam W.", comment: "Incredibly compact for a 150W mod. Fits in my pocket and still delivers clouds." },
+   509→
+   510→  // Pod System reviews
+   511→  { productSlug: "slimpod-ultra-pod-kit", rating: 5, author: "Jamie L.", comment: "Best pod system I've ever used. The flavor is amazing and battery lasts me 2 full days." },
+   512→  { productSlug: "slimpod-ultra-pod-kit", rating: 5, author: "Taylor S.", comment: "Switched from a box mod to this for convenience. Honestly, the vapor production is impressive for such a small device." },
+   513→  { productSlug: "nanopuff-closed-pod-system", rating: 4, author: "Morgan R.", comment: "Super easy to use. Great for beginners. The mango flavor is delicious." },
+   514→  { productSlug: "airflow-open-pod-device", rating: 5, author: "Casey B.", comment: "Love the adjustable airflow! Can go from tight MTL to a looser draw. Refilling is easy too." },
+   515→  { productSlug: "stealthpod-mini-kit", rating: 4, author: "Riley N.", comment: "So tiny I forget it's in my pocket. Perfect for nights out. Flavor is decent for the size." },
+   516→
+   517→  // E-Liquid reviews
+   518→  { productSlug: "mystic-mango-e-liquid-60ml", rating: 5, author: "Drew M.", comment: "This is hands down the best mango vape juice I've tried. The coconut undertone makes it special." },
+   519→  { productSlug: "mystic-mango-e-liquid-60ml", rating: 5, author: "Quinn H.", comment: "Ordered 3 more bottles. It's that good. Perfect all-day vape for me." },
+   520→  { productSlug: "arctic-ice-menthol-60ml", rating: 5, author: "Avery F.", comment: "If you love menthol, this is THE juice. Clean, icy, and refreshing. Great cloud production too." },
+   521→  { productSlug: "blue-razz-explosion-100ml", rating: 4, author: "Blake G.", comment: "The sour kick is addictive. 100ml at this price is unbeatable value." },
+   522→  { productSlug: "tropical-paradise-bundle-3x60ml", rating: 5, author: "Peyton J.", comment: "All three flavors are fantastic. The bundle deal saved me a lot. Will buy again." },
+   523→
+   524→  // Disposable reviews
+   525→  { productSlug: "puffbar-5000-disposable", rating: 5, author: "Charlie D.", comment: "These things last forever! The Blue Razz Ice flavor is my go-to. And being rechargeable is a game changer." },
+   526→  { productSlug: "puffbar-5000-disposable", rating: 4, author: "Dakota W.", comment: "Great value and tons of flavor options. Wish the battery was a bit bigger but the USB-C charging helps." },
+   527→  { productSlug: "crystal-clear-6000-puffs", rating: 5, author: "Emery S.", comment: "Love seeing the juice level! No more guessing when it's about to run out. Great flavors too." },
+   528→  { productSlug: "funky-republic-ti7000", rating: 5, author: "Finley C.", comment: "The LED display is so convenient. 7000 puffs is no joke — these last me almost 2 weeks." },
+   529→  { productSlug: "elfbar-bc5000-ultra", rating: 4, author: "Harper T.", comment: "Classic for a reason. Consistent flavor, reliable, and the gradient colors look cool." },
+   530→
+   531→  // Accessory reviews
+   532→  { productSlug: "premium-coil-pack-5pc", rating: 5, author: "Indigo P.", comment: "These mesh coils are fantastic. Flavor is rich and they last a good 2-3 weeks each." },
+   533→  { productSlug: "vape-battery-3000mah", rating: 5, author: "Jules V.", comment: "Reliable batteries that hold their charge well. The 30A discharge handles my 200W mod easily." },
+   534→  { productSlug: "deluxe-carrying-case", rating: 4, author: "Kai R.", comment: "Fits my mod, 2 bottles, and spare coils perfectly. Great build quality for the price." },
+   535→  { productSlug: "usb-c-fast-charger", rating: 5, author: "Logan A.", comment: "Charges my batteries in half the time of my old charger. The smart cutoff gives me peace of mind." },
+   536→
+   537→  // CBD Vape reviews
+   538→  { productSlug: "calm-cbd-vape-pen-500mg", rating: 5, author: "Marley K.", comment: "Really helps with my anxiety. The natural hemp flavor is pleasant and not harsh at all." },
+   539→  { productSlug: "pure-cbd-e-liquid-1000mg-30ml", rating: 5, author: "Nova E.", comment: "High potency and it works. I use this in my pod system and the effects are noticeable within minutes." },
+   540→  { productSlug: "sleep-well-cbd-disposable", rating: 4, author: "Oakley B.", comment: "The lavender chamomile blend is so relaxing. I've been sleeping much better since I started using this." },
+   541→  { productSlug: "full-spectrum-cbd-pod-2-pack", rating: 5, author: "Parker L.", comment: "Convenient way to get my daily CBD. Pods fit perfectly in my SlimPod. Great value too." },
+   542→];
+   543→
+   544→export async function POST() {
+   545→  try {
+   546→    // Clear existing data
+   547→    await db.orderItem.deleteMany();
+   548→    await db.order.deleteMany();
+   549→    await db.cartItem.deleteMany();
+   550→    await db.review.deleteMany();
+   551→    await db.product.deleteMany();
+   552→    await db.category.deleteMany();
+   553→
+   554→    // Create categories
+   555→    const createdCategories: Record<string, string> = {};
+   556→    for (const cat of categories) {
+   557→      const created = await db.category.create({ data: cat });
+   558→      createdCategories[cat.slug] = created.id;
+   559→    }
+   560→
+   561→    // Create products
+   562→    for (const product of products) {
+   563→      const { categorySlug, ...productData } = product;
+   564→      await db.product.create({
+   565→        data: {
+   566→          ...productData,
+   567→          categoryId: createdCategories[categorySlug],
+   568→        },
+   569→      });
+   570→    }
+   571→
+   572→    // Create reviews
+   573→    const allProducts = await db.product.findMany({
+   574→      select: { id: true, slug: true },
+   575→    });
+   576→    const productMap = new Map(allProducts.map((p) => [p.slug, p.id]));
+   577→
+   578→    for (const review of reviews) {
+   579→      const productId = productMap.get(review.productSlug);
+   580→      if (productId) {
+   581→        const { productSlug, ...reviewData } = review;
+   582→        await db.review.create({
+   583→          data: { ...reviewData, productId },
+   584→        });
+   585→      }
+   586→    }
+   587→
+   588→    // Seed default super_admin user (idempotent)
+   589→    await db.user.upsert({
+   590→      where: { email: "admin@zvape.com" },
+   591→      update: {},
+   592→      create: {
+   593→        name: "Admin",
+   594→        email: "admin@zvape.com",
+   595→        password: hashPassword("admin123"),
+   596→        role: "super_admin",
+   597→        active: true,
+   598→      },
+   599→    });
+   600→
+   601→    return NextResponse.json({
+   602→      message: "Database seeded successfully with vape products",
+   603→    });
+   604→  } catch (error) {
+   605→    console.error("Seed error:", error);
+   606→    return NextResponse.json(
+   607→      { error: "Failed to seed database" },
+   608→      { status: 500 }
+   609→    );
+   610→  }
+   611→}
