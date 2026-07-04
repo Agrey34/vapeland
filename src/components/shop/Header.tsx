@@ -90,13 +90,13 @@ export function Header({ categories, onSearch, onNavigateOrders, onOpenAdmin }: 
         {/* Actions */}
         <div className="flex items-center gap-1 sm:gap-2">
           <Button
-            variant="ghost"
-            size="icon"
-            className="relative text-zinc-300 hover:text-white"
+            variant="outline"
+            size="sm"
+            className="relative flex items-center gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground"
             onClick={onOpenAdmin}
-            title="Admin Dashboard"
           >
-            <Shield size={22} />
+            <Shield size={16} />
+            <span className="text-xs font-semibold sm:text-sm">CMS</span>
           </Button>
           <Button
             variant="ghost"
