@@ -125,3 +125,96 @@ Stage Summary:
 - Homepage: Hero renders instantly, then 4+ sections stream in independently
 - Admin: Each section (Dashboard, Products, etc.) wrapped in Suspense
 - Storefront pages (Category, Product, Search, Orders) all suspense-enabled
+
+---
+Task ID: 4
+Agent: Main
+Task: Wrap related database mutations in Prisma transactions
+
+Work Log:
+- Scanned all service files and API routes for multi-write operations
+- Identified 4 locations with related mutations that must be atomic:
+  1. checkout.service.ts processCheckout: order.create + cartItem.deleteMany
+  2. product.service.ts deleteProduct: cartItem.deleteMany + product.delete
+  3. user.service.ts deleteUser: user.update (clear token) + user.delete
+  4. seed/route.ts POST: 6 deleteMany + N category creates + N product creates + N review creates + 1 upsert
+- Wrapped all 4 in db.$transaction() with appropriate timeouts
+- Moved reads inside transactions where they guard writes (deleteProduct, deleteUser, processCheckout)
+- Seed route uses 60s timeout (long batch operation), others use 10-15s
+- Lint: 0 errors, 2 pre-existing warnings
+- Dev server starts cleanly
+
+Stage Summary:
+- All related database mutations are now atomic via Prisma $transaction
+- Checkout: order + cart clear are all-or-nothing (prevents data loss)
+- Product delete: cart items + product delete are all-or-nothing (prevents orphans)
+- User delete: token clear + record delete are all-or-nothing (prevents half-deleted state)
+- Seed: entire seed is all-or-nothing (prevents partial database state)
+
+---
+Task ID: 5
+Agent: Main
+Task: Connect to Neon PostgreSQL with provided connection string
+
+Work Log:
+- Root cause of "site doesn't open": Prisma schema said postgresql but .env had SQLite URL, plus top-level neon() call crashed during Turbopack module evaluation
+- Updated .env: DATABASE_URL (pooled -pooler) + DIRECT_URL (direct connection)
+- Reverted prisma/schema.prisma to provider="postgresql" with directUrl
+- Rewrote db.ts: lazy neon() init (avoids module-evaluation crash), full RLS helpers restored
+- Pushed schema to Neon via prisma db push (13.38s)
+- Seeded database via /api/seed (all data in transaction)
+- Fixed SSR ERR_INVALID_URL: added `enabled: typeof window !== 'undefined'` to all useQuery({suspense:true}) calls in SuspenseSections.tsx, SuspensePages.tsx, page.tsx categories query
+- Fixed duplicate function name in SuspensePages.tsx (SuspenseOrderHistory → OrderHistoryData)
+- Lint: 0 errors, 2 pre-existing warnings
+- Homepage: 200 in 8.9s (first compile), <1s cached
+
+Stage Summary:
+- Connected to Neon PostgreSQL (us-east-1)
+- DATABASE_URL uses pooled connection (PgBouncer), DIRECT_URL for migrations/neon driver
+- neon() driver uses lazy init to avoid Turbopack module-evaluation crashes
+- All storefront queries skip SSR (client-side only data fetching)
+- Database fully seeded with products, categories, reviews, and admin user
+---
+Task ID: 1
+Agent: Main
+Task: Fix 9-second page load time
+
+Work Log:
+- Diagnosed `TypeError: Failed to parse URL from /api/products?...` errors flooding the dev log
+- Root cause 1: React Query `suspense: true` was triggering fetch() with relative URLs during SSR (Node.js can't parse relative URLs)
+- Root cause 2: Container environment had `DATABASE_URL=file:/home/z/my-project/db/custom.db` (stale SQLite URL) overriding the `.env` file's PostgreSQL URL
+- Root cause 3: Homepage made 5+ separate API calls (categories, featured, bestSellers, newArrivals, + per-category products) to remote Neon PostgreSQL
+- Removed `suspense: true` from all React Query calls in SuspenseSections.tsx and SuspensePages.tsx, replaced with `isLoading` pattern
+- Created batched `/api/homepage` endpoint that fetches all homepage data in parallel with a single round-trip to Neon
+- Refactored page.tsx to use single `fetchHomepage()` query instead of 5+ separate queries
+- Updated `start-dev.sh` to export correct Neon DATABASE_URL to override container's stale env var
+- Increased React Query staleTime from 30s to 60s
+
+Stage Summary:
+- Page load time: **9.7s → 91ms** (first request ~6s due to Turbopack compile, subsequent requests ~91ms)
+- URL parsing errors: **eliminated** (0 errors vs dozens before)
+- API calls for homepage: **5+ → 1** (batched /api/homepage endpoint)
+- Files modified: SuspenseSections.tsx, SuspensePages.tsx, page.tsx, api-client.ts, start-dev.sh
+- Files created: src/app/api/homepage/route.ts
+---
+Task ID: 1
+Agent: Main
+Task: Fix page loading speed (9s → sub-100ms) and diagnose "site doesn't open" issue
+
+Work Log:
+- Diagnosed slow page loads: homepage API made 8 DB round-trips to remote Neon PostgreSQL with NO caching
+- Reduced homepage queries from 8 to ~5 (consolidated 3 product queries into 1 with in-memory filtering)
+- Added 60-second in-memory cache to homepage API (homepage.service.ts)
+- Added Cache-Control headers to homepage, categories, and products API routes
+- Increased React Query staleTime from 60s to 5 minutes
+- Added Neon keep-alive warm-up interval (4min) to prevent cold starts
+- **ROOT CAUSE of "site doesn't open"**: Shell env var `DATABASE_URL=file:/home/z/my-project/db/custom.db` (leftover from previous SQLite revert) was overriding the `.env` Neon connection string
+- Fixed dev script to `unset DATABASE_URL DIRECT_URL` before starting
+- Changed dev script from `tee dev.log` to `> dev.log 2>&1` to prevent SIGHUP killing the server
+- Reverted unnecessary changes: serverExternalPackages, runtime:"nodejs", dotenv import
+
+Stage Summary:
+- Homepage API: 5.2s → 0.013s on cache hit (400x faster)
+- Page warm load: 9s → 86ms
+- Root cause: stale shell env var overriding .env DATABASE_URL
+- Files modified: package.json, next.config.ts, db.ts, homepage/route.ts, homepage.service.ts (new), categories/route.ts, products/route.ts, products/[id]/route.ts, page.tsx

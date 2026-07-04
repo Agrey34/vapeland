@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
@@ -9,18 +9,14 @@ import { useSessionId } from "@/modules/storefront/hooks/use-session";
 import {
   fetchCategories,
   fetchCart,
+  fetchHomepage,
   seedDatabase,
 } from "@/modules/storefront/api-client";
 import { fetchCurrentUser } from "@/modules/admin/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/modules/storefront/components/Header";
 import { HeroBanner } from "@/modules/storefront/components/HeroBanner";
-import {
-  FeaturedProductsSection,
-  BestSellersSection,
-  NewArrivalsSection,
-  SuspenseCategorySectionWrapper,
-} from "@/modules/storefront/components/SuspenseSections";
+import { ProductGrid } from "@/modules/storefront/components/ProductGrid";
 import {
   SuspenseCategoryPage,
   SuspenseProductPage,
@@ -41,16 +37,123 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Create QueryClient OUTSIDE the component to avoid infinite re-renders
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 30_000,
+      staleTime: 5 * 60_000, // 5 min — server revalidates at 60s anyway
+      gcTime: 10 * 60_000,   // keep unused data 10 min
       retry: 1,
     },
   },
 });
+
+// ─── Home Page Content (single batched fetch) ──────────────────────────────
+
+function HomePageContent() {
+  const { navigate } = useShopStore();
+
+  const { data: homepage, isLoading } = useQuery({
+    queryKey: ["homepage"],
+    queryFn: fetchHomepage,
+    enabled: typeof window !== "undefined",
+  });
+
+  if (isLoading || !homepage) {
+    return <HomePageSkeleton />;
+  }
+
+  return (
+    <>
+      <HeroBanner />
+
+      {/* Featured Products */}
+      <section className="mx-auto max-w-7xl px-4 mt-10 sm:px-6 lg:px-8">
+        <h2 className="text-xl font-bold sm:text-2xl">Featured Products</h2>
+        <div className="mt-4">
+          <ProductGrid
+            products={homepage.featuredProducts}
+            loading={false}
+            emptyMessage="No featured products at the moment."
+          />
+        </div>
+      </section>
+
+      {/* Category Sections */}
+      {homepage.featuredCategories.map((category) => (
+        <section key={category.id} className="mt-10">
+          <div className="flex items-center justify-between px-4 sm:px-6 md:px-8">
+            <h2 className="text-xl font-bold sm:text-2xl">{category.name}</h2>
+            <button
+              onClick={() => navigate("category", category.slug)}
+              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              View All →
+            </button>
+          </div>
+          <div className="mt-4">
+            <ProductGrid
+              products={homepage.categoryProducts[category.id] ?? []}
+              loading={false}
+              emptyMessage=""
+            />
+          </div>
+        </section>
+      ))}
+
+      {/* Best Sellers */}
+      <section className="mx-auto max-w-7xl px-4 mt-10 sm:px-6 lg:px-8">
+        <h2 className="text-xl font-bold sm:text-2xl">Best Sellers</h2>
+        <div className="mt-4">
+          <ProductGrid
+            products={homepage.bestSellers}
+            loading={false}
+            emptyMessage="Check back soon for our best sellers."
+          />
+        </div>
+      </section>
+
+      {/* New Arrivals */}
+      <section className="mx-auto max-w-7xl px-4 mt-10 mb-10 sm:px-6 lg:px-8">
+        <h2 className="text-xl font-bold sm:text-2xl">New Arrivals</h2>
+        <div className="mt-4">
+          <ProductGrid
+            products={homepage.newArrivals}
+            loading={false}
+            emptyMessage="Check back soon for new arrivals."
+          />
+        </div>
+      </section>
+    </>
+  );
+}
+
+function HomePageSkeleton() {
+  return (
+    <>
+      <HeroBanner />
+      {Array.from({ length: 4 }).map((_, i) => (
+        <section key={i} className="mx-auto max-w-7xl px-4 mt-10 sm:px-6 lg:px-8">
+          <Skeleton className="h-7 w-48" />
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, j) => (
+              <div key={j} className="space-y-3">
+                <Skeleton className="aspect-square w-full rounded-lg" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-9 w-full" />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
+// ─── Main Shop Content ─────────────────────────────────────────────────────
 
 function ShopContent() {
   const {
@@ -105,7 +208,7 @@ function ShopContent() {
       .then(() => {
         localStorage.setItem("z-shop-seeded", "true");
         qc.invalidateQueries({ queryKey: ["categories"] });
-        qc.invalidateQueries({ queryKey: ["products"] });
+        qc.invalidateQueries({ queryKey: ["homepage"] });
       })
       .catch(() => {
         localStorage.setItem("z-shop-seeded", "true");
@@ -115,17 +218,11 @@ function ShopContent() {
   // Fetch categories (lightweight, kept here for Header nav + category pages)
   const {
     data: categories = [],
-    isLoading: categoriesLoading,
   } = useQuery({
     queryKey: ["categories"],
     queryFn: fetchCategories,
+    enabled: typeof window !== 'undefined',
   });
-
-  // Featured categories for home page sections
-  const featuredCategories = useMemo(
-    () => categories.filter((c) => c.featured),
-    [categories]
-  );
 
   // Initial cart count (fire-and-forget, no need for Suspense)
   useQuery({
@@ -212,7 +309,7 @@ function ShopContent() {
 
   // ─── Storefront view content ───────────────────────────────────────────
   const renderContent = () => {
-    // Search results — fully suspense-enabled
+    // Search results
     if (searchQuery) {
       return (
         <motion.div
@@ -236,26 +333,7 @@ function ShopContent() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.25 }}
           >
-            {/* Hero renders instantly — no data dependency */}
-            <HeroBanner />
-
-            {/* Featured Products — suspense boundary with card skeletons */}
-            <FeaturedProductsSection />
-
-            {/* Category Sections — each has its own suspense boundary */}
-            {featuredCategories.slice(0, 4).map((category) => (
-              <SuspenseCategorySectionWrapper
-                key={category.id}
-                category={category}
-                onViewAll={(slug) => navigate("category", slug)}
-              />
-            ))}
-
-            {/* Best Sellers — suspense boundary */}
-            <BestSellersSection />
-
-            {/* New Arrivals — suspense boundary */}
-            <NewArrivalsSection />
+            <HomePageContent />
           </motion.div>
         );
 

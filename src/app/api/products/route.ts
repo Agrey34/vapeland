@@ -14,7 +14,11 @@ export async function GET(request: NextRequest) {
       page: Number(searchParams.get("page")) || undefined,
       limit: Number(searchParams.get("limit")) || undefined,
     });
-    return NextResponse.json(products);
+    return NextResponse.json(products, {
+      headers: {
+        "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+      },
+    });
   } catch (error) {
     console.error("Products fetch error:", error);
     return NextResponse.json(

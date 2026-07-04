@@ -215,14 +215,19 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(id: string): Promise<void> {
-  const existing = await db.product.findUnique({ where: { id } });
-  if (!existing) {
-    throw new Error("Product not found");
-  }
+  // Wrap existence check, cart item cleanup, and product deletion
+  // in a single transaction to prevent orphaned references.
+  await db.$transaction(async (tx) => {
+    const existing = await tx.product.findUnique({ where: { id } });
+    if (!existing) {
+      throw new Error("Product not found");
+    }
 
-  // Delete related cart items first
-  await db.cartItem.deleteMany({ where: { productId: id } });
-
-  // Delete the product
-  await db.product.delete({ where: { id } });
+    // Delete related cart items and the product atomically
+    await tx.cartItem.deleteMany({ where: { productId: id } });
+    await tx.product.delete({ where: { id } });
+  }, {
+    maxWait: 5000,
+    timeout: 10000,
+  });
 }

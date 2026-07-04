@@ -97,3 +97,15 @@ export async function fetchOrder(id: string): Promise<Order> {
 export async function seedDatabase(): Promise<{ success: boolean }> {
   return apiFetch<{ success: boolean }>("/api/seed", { method: "POST" });
 }
+
+export interface HomepageData {
+  featuredProducts: Product[];
+  bestSellers: Product[];
+  newArrivals: Product[];
+  featuredCategories: Category[];
+  categoryProducts: Record<string, Product[]>;
+}
+
+export async function fetchHomepage(): Promise<HomepageData> {
+  return apiFetch<HomepageData>("/api/homepage");
+}

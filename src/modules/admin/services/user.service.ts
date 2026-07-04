@@ -149,16 +149,23 @@ export async function deleteUser(id: string, currentUserId: string): Promise<voi
     throw new Error("You cannot delete your own account");
   }
 
-  const existing = await db.user.findUnique({ where: { id } });
-  if (!existing) {
-    throw new Error("User not found");
-  }
+  // Wrap token invalidation, existence check, and user deletion
+  // in a single transaction to prevent an intermediate state
+  // where the token is cleared but the user record remains.
+  await db.$transaction(async (tx) => {
+    const existing = await tx.user.findUnique({ where: { id } });
+    if (!existing) {
+      throw new Error("User not found");
+    }
 
-  // Clear token first to invalidate any active session
-  await db.user.update({
-    where: { id },
-    data: { token: null },
+    // Clear token to invalidate any active session, then delete
+    await tx.user.update({
+      where: { id },
+      data: { token: null },
+    });
+    await tx.user.delete({ where: { id } });
+  }, {
+    maxWait: 5000,
+    timeout: 10000,
   });
-
-  await db.user.delete({ where: { id } });
 }

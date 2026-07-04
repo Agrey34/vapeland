@@ -543,59 +543,66 @@ const reviews = [
 
 export async function POST() {
   try {
-    // Clear existing data
-    await db.orderItem.deleteMany();
-    await db.order.deleteMany();
-    await db.cartItem.deleteMany();
-    await db.review.deleteMany();
-    await db.product.deleteMany();
-    await db.category.deleteMany();
+    // Wrap the entire seed in a single transaction so the database
+    // is either fully seeded or left unchanged on any failure.
+    await db.$transaction(async (tx) => {
+      // Clear existing data (order respects foreign keys)
+      await tx.orderItem.deleteMany();
+      await tx.order.deleteMany();
+      await tx.cartItem.deleteMany();
+      await tx.review.deleteMany();
+      await tx.product.deleteMany();
+      await tx.category.deleteMany();
 
-    // Create categories
-    const createdCategories: Record<string, string> = {};
-    for (const cat of categories) {
-      const created = await db.category.create({ data: cat });
-      createdCategories[cat.slug] = created.id;
-    }
+      // Create categories
+      const createdCategories: Record<string, string> = {};
+      for (const cat of categories) {
+        const created = await tx.category.create({ data: cat });
+        createdCategories[cat.slug] = created.id;
+      }
 
-    // Create products
-    for (const product of products) {
-      const { categorySlug, ...productData } = product;
-      await db.product.create({
-        data: {
-          ...productData,
-          categoryId: createdCategories[categorySlug],
-        },
-      });
-    }
-
-    // Create reviews
-    const allProducts = await db.product.findMany({
-      select: { id: true, slug: true },
-    });
-    const productMap = new Map(allProducts.map((p) => [p.slug, p.id]));
-
-    for (const review of reviews) {
-      const productId = productMap.get(review.productSlug);
-      if (productId) {
-        const { productSlug, ...reviewData } = review;
-        await db.review.create({
-          data: { ...reviewData, productId },
+      // Create products
+      for (const product of products) {
+        const { categorySlug, ...productData } = product;
+        await tx.product.create({
+          data: {
+            ...productData,
+            categoryId: createdCategories[categorySlug],
+          },
         });
       }
-    }
 
-    // Seed default super_admin user (idempotent)
-    await db.user.upsert({
-      where: { email: "admin@zvape.com" },
-      update: {},
-      create: {
-        name: "Admin",
-        email: "admin@zvape.com",
-        password: hashPassword("admin123"),
-        role: "super_admin",
-        active: true,
-      },
+      // Create reviews
+      const allProducts = await tx.product.findMany({
+        select: { id: true, slug: true },
+      });
+      const productMap = new Map(allProducts.map((p) => [p.slug, p.id]));
+
+      for (const review of reviews) {
+        const productId = productMap.get(review.productSlug);
+        if (productId) {
+          const { productSlug, ...reviewData } = review;
+          await tx.review.create({
+            data: { ...reviewData, productId },
+          });
+        }
+      }
+
+      // Seed default super_admin user (idempotent)
+      await tx.user.upsert({
+        where: { email: "admin@zvape.com" },
+        update: {},
+        create: {
+          name: "Admin",
+          email: "admin@zvape.com",
+          password: hashPassword("admin123"),
+          role: "super_admin",
+          active: true,
+        },
+      });
+    }, {
+      maxWait: 5000,
+      timeout: 60000, // seed is a long batch — allow up to 60s
     });
 
     return NextResponse.json({

@@ -1,11 +1,44 @@
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import { PrismaClient } from '@prisma/client'
-import { neon } from '@neondatabase/serverless'
 
-// ─── Neon Serverless Pool (for standalone RLS queries) ──────────────────────
+// ─── Bulletproof env loading ─────────────────────────────────────────────
+// Turbopack's [app-route] runtime may not have process.env populated from
+// .env at module-evaluation time.  We read the file directly so the URL
+// is always available, regardless of how Next.js/Turbopack loads env vars.
 
-const sql = neon(process.env.DATABASE_URL!)
+function loadDatabaseUrl(): string {
+  // 1) Try process.env first (works in most contexts)
+  if (process.env.DATABASE_URL?.startsWith('postgresql://')) {
+    return process.env.DATABASE_URL
+  }
 
-// ─── Prisma Client (pooled via Neon's PgBouncer) ────────────────────────────
+  // 2) Fallback: parse .env manually
+  try {
+    const envPath = resolve(process.cwd(), '.env')
+    const raw = readFileSync(envPath, 'utf-8')
+    for (const line of raw.split('\n')) {
+      const trimmed = line.trim()
+      if (trimmed.startsWith('#') || !trimmed.includes('=')) continue
+      const eqIdx = trimmed.indexOf('=')
+      const key = trimmed.slice(0, eqIdx).trim()
+      const value = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '')
+      if (key === 'DATABASE_URL' && value.startsWith('postgresql://')) {
+        return value
+      }
+    }
+  } catch {
+    // .env not found — fall through to error
+  }
+
+  throw new Error(
+    'DATABASE_URL is not set. Ensure your .env file contains DATABASE_URL=postgresql://...'
+  )
+}
+
+const DATABASE_URL = loadDatabaseUrl()
+
+// ─── Prisma Client (pooled via Neon's PgBouncer) ────────────────────────
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
@@ -14,24 +47,67 @@ const globalForPrisma = globalThis as unknown as {
 export const db =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: ['query', 'error', 'warn'],
+    datasourceUrl: DATABASE_URL,
+    log: ['error', 'warn'],
   })
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
 
+// ─── Neon Keep-Alive Warm-Up ──────────────────────────────────────────────
+// Neon serverless PostgreSQL scales to zero after ~5 min of inactivity.
+// A cold start adds 1-5 s latency. This interval sends a lightweight
+// SELECT 1 every 4 minutes to keep the connection warm.
+
+const WARMUP_INTERVAL = 4 * 60 * 1000 // 4 minutes
+
+if (typeof globalThis !== 'undefined' && !globalThis.hasOwnProperty('__neonWarmup')) {
+  ;(globalThis as Record<string, unknown>).__neonWarmup = true
+
+  async function warmup() {
+    try {
+      await db.$queryRaw`SELECT 1`
+    } catch {
+      // Silently ignore — the next real request will reconnect
+    }
+  }
+
+  // Only use interval (not immediate) to avoid crashing during startup
+  setInterval(() => { warmup().catch(() => {}) }, WARMUP_INTERVAL)
+}
+
+// ─── Neon Serverless SQL (lazy init) ────────────────────────────────────────
+// Created on first use to avoid module-evaluation failures in Turbopack.
+
+let _sql: ReturnType<typeof import('@neondatabase/serverless')['neon']> | null = null
+
+/** Lazy accessor for the neon SQL tagged-template function. */
+export async function getSql() {
+  if (!_sql) {
+    const { neon } = await import('@neondatabase/serverless')
+    // Use DIRECT_URL for serverless driver (bypasses PgBouncer for session features)
+    const url =
+      process.env.DIRECT_URL ||
+      (function() {
+        try {
+          const envPath = resolve(process.cwd(), '.env')
+          const raw = readFileSync(envPath, 'utf-8')
+          for (const line of raw.split('\n')) {
+            const trimmed = line.trim()
+            if (trimmed.startsWith('#') || !trimmed.includes('=')) continue
+            const eqIdx = trimmed.indexOf('=')
+            const key = trimmed.slice(0, eqIdx).trim()
+            const value = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '')
+            if (key === 'DIRECT_URL') return value
+          }
+        } catch {}
+        return DATABASE_URL
+      })()
+    _sql = neon(url)
+  }
+  return _sql
+}
+
 // ─── RLS (Row-Level Security) Context ───────────────────────────────────────
-//
-// PostgreSQL RLS policies use session variables set via SET LOCAL.
-// We provide a helper that wraps any operation in a transaction with
-// the correct RLS context. This ensures that:
-//   - super_admin / admin  → full access (policies allow all)
-//   - editor               → can read all, but UPDATE/DELETE only own rows
-//   - viewer               → read-only (mutations blocked by RBAC at app layer)
-//
-// Usage in route handlers:
-//   const result = await withRls(auth.user, async (tx) => {
-//     return tx.product.findMany({ ... })
-//   })
 
 export interface RlsContext {
   userId: string
@@ -42,9 +118,6 @@ export interface RlsContext {
  * Execute a Prisma operation within a transaction that has RLS session
  * variables set. The policies in PostgreSQL will enforce row-level access
  * based on `app.current_role` and `app.current_user_id`.
- *
- * For super_admin and admin, we use `SET LOCAL app.rls_bypass = true`
- * so the policies short-circuit to ALLOW ALL.
  */
 export async function withRls<T>(
   context: RlsContext,
@@ -71,12 +144,7 @@ export async function withRls<T>(
 
 /**
  * Set RLS context without a transaction wrapper.
- * Use this when you need multiple separate queries with RLS
- * but can't wrap them all in one $transaction.
- *
- * NOTE: This uses SET (not SET LOCAL), so the variables persist
- * for the lifetime of the connection. With Neon's pooler, this
- * is connection-scoped and safe within a single request.
+ * Uses SET (not SET LOCAL) so variables persist for the connection lifetime.
  */
 export async function setRlsContext(
   client: PrismaClient,
@@ -90,14 +158,9 @@ export async function setRlsContext(
 
 /**
  * Reset RLS context on a connection (clear session variables).
- * Call this at the end of a request to avoid leaking state.
  */
 export async function clearRlsContext(client: PrismaClient): Promise<void> {
   await client.$executeRaw`SELECT set_config('app.current_role', '', false)`
   await client.$executeRaw`SELECT set_config('app.current_user_id', '', false)`
   await client.$executeRaw`SELECT set_config('app.rls_bypass', '', false)`
 }
-
-// ─── Direct SQL (for RLS setup, migrations, etc.) ──────────────────────────
-
-export { sql }
