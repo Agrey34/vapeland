@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
+import { getProductById } from "@/modules/storefront/services/product.service";
 
 export async function GET(
   _request: NextRequest,
@@ -7,25 +7,16 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const result = await getProductById(id);
 
-    const product = await db.product.findUnique({
-      where: { id },
-      include: { category: true },
-    });
-
-    if (!product) {
+    if (!result) {
       return NextResponse.json(
         { error: "Product not found" },
         { status: 404 }
       );
     }
 
-    const reviews = await db.review.findMany({
-      where: { productId: id },
-      orderBy: { createdAt: "desc" },
-    });
-
-    return NextResponse.json({ product, reviews });
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Product fetch error:", error);
     return NextResponse.json(

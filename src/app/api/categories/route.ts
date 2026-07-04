@@ -1,17 +1,9 @@
-import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
+import { getCategories } from "@/modules/storefront/services/category.service";
 
 export async function GET() {
   try {
-    const categories = await db.category.findMany({
-      orderBy: { sortOrder: "asc" },
-      include: {
-        _count: {
-          select: { products: true },
-        },
-      },
-    });
-
+    const categories = await getCategories();
     return NextResponse.json({ categories });
   } catch (error) {
     console.error("Categories fetch error:", error);

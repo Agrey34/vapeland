@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { verifyPassword, generateToken } from "@/lib/auth";
-import { getPermissionsForRole } from "@/lib/rbac";
+import { db } from "@/modules/shared/db";
+import { verifyPassword, generateToken } from "@/modules/shared/auth";
+import { getPermissionsForRole } from "@/modules/shared/rbac";
 
 export async function POST(request: NextRequest) {
   try {

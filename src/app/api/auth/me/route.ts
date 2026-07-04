@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/modules/shared/auth";
 
 export async function GET(request: NextRequest) {
   try {

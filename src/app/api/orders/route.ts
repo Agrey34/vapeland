@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
+import { getOrders } from "@/modules/storefront/services/order.service";
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,12 +13,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const orders = await db.order.findMany({
-      where: { sessionId },
-      include: { items: true },
-      orderBy: { createdAt: "desc" },
-    });
-
+    const orders = await getOrders(sessionId);
     return NextResponse.json({ orders });
   } catch (error) {
     console.error("Orders fetch error:", error);

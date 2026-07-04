@@ -362,3 +362,210 @@ Stage Summary:
 - Backend uses VLM with detailed vape-specific prompt including category context
 - Frontend shows drag-and-drop zone with preview, loading state, and one-click auto-fill
 - Only available on "Add Product" (not shown when editing existing products)
+
+---
+Task ID: 3
+Agent: shared-module
+Task: Create modules/shared with db, auth, rbac, utils
+
+Work Log:
+- Read all 4 source files from src/lib/: db.ts, rbac.ts, auth.ts, utils.ts
+- Created directory src/modules/shared/
+- Copied db.ts to src/modules/shared/db.ts (exact copy)
+- Copied rbac.ts to src/modules/shared/rbac.ts (exact copy)
+- Copied utils.ts to src/modules/shared/utils.ts (exact copy)
+- Copied auth.ts to src/modules/shared/auth.ts with updated internal imports:
+  - `@/lib/db` → `@/modules/shared/db`
+  - `@/lib/rbac` → `@/modules/shared/rbac`
+- Created barrel export src/modules/shared/index.ts re-exporting all public APIs
+
+Stage Summary:
+- 5 files created in src/modules/shared/: db.ts, rbac.ts, auth.ts, utils.ts, index.ts
+- Original src/lib/ files left untouched (will be removed in a later task)
+- Barrel index.ts exports: db, auth functions/types, rbac constants/functions/types, utils
+
+---
+Task ID: 4
+Agent: storefront-module
+Task: Extract storefront module (types, API client, services, components, hooks)
+
+Work Log:
+- Read src/lib/api.ts to identify all type/interface definitions and fetch functions
+- Read all 9 storefront API route files to understand business logic
+- Read all 12 storefront component files from src/components/shop/
+- Read src/hooks/use-session.ts
+- Created src/modules/storefront/types.ts — extracted 9 type/interface definitions: Category, Product, Review, CartItem, OrderItem, ShippingAddress, Order, ProductsParams, CreateOrderPayload
+- Created src/modules/storefront/api-client.ts — extracted all fetch functions (fetchCategories, fetchProducts, fetchProduct, fetchCart, addToCart, updateCartItem, removeCartItem, createOrder, fetchOrders, fetchOrder), updated imports to use ./types
+- Created src/modules/storefront/services/product.service.ts — getProducts (filtering, sorting, pagination) and getProductById (product + reviews), imports db from @/modules/shared/db
+- Created src/modules/storefront/services/cart.service.ts — getCart (items with totalCount/subtotal), addToCart (upsert with product verification), updateCartItem (update or delete if qty <= 0), removeCartItem (delete)
+- Created src/modules/storefront/services/order.service.ts — getOrders (list by sessionId) and getOrderById (single order)
+- Created src/modules/storefront/services/category.service.ts — getCategories (list with product counts)
+- Created src/modules/storefront/services/checkout.service.ts — processCheckout (full cart→order conversion: pricing with $50 free shipping threshold, 8% tax rate, ZS-{base36timestamp}{random4digits} order number format, cart clearing)
+- Moved 12 components to src/modules/storefront/components/ with import updates:
+  - Header.tsx, HeroBanner.tsx, ProductCard.tsx, ProductGrid.tsx, ProductDetail.tsx
+  - CategorySection.tsx, CartDrawer.tsx, CheckoutForm.tsx
+  - OrderConfirmation.tsx, OrderHistory.tsx, StarRating.tsx, Footer.tsx
+  - Updated @/lib/api type imports → @/modules/storefront/types
+  - Updated @/lib/api function imports → @/modules/storefront/api-client
+  - Updated @/hooks/use-session → @/modules/storefront/hooks/use-session
+  - Kept @/store/shop-store imports unchanged
+- Moved use-session.ts to src/modules/storefront/hooks/use-session.ts
+- Created barrel export src/modules/storefront/index.ts re-exporting types and api-client
+
+Stage Summary:
+- 21 files created in src/modules/storefront/
+- 5 service files: product, cart, order, category, checkout (all import db from @/modules/shared/db)
+- 12 component files with updated import paths
+- 1 hook file (use-session)
+- 1 barrel export (index.ts)
+- Original src/lib/api.ts and src/components/shop/ files left untouched
+
+---
+Task ID: 5
+Agent: main
+Task: Extract admin CMS module (types, API client, services, components)
+
+Work Log:
+- Read src/lib/admin-api.ts to identify all type/interface definitions and fetch functions
+- Read all 10 admin API route files (stats, products, products/[id], categories, categories/[id], orders, orders/[id], reviews, users, users/[id], ai-fill-product)
+- Read all 11 admin component files from src/components/admin/
+- Created src/modules/admin/types.ts — extracted 8 type/interface definitions: AdminStats, AdminProduct, AdminCategory, AdminOrderItem, AdminOrder, AdminReview, AdminUser, AiFilledProduct
+- Created src/modules/admin/api-client.ts — copied all fetch functions (loginAdmin, logoutAdmin, fetchCurrentUser, fetchAdminStats, fetchAdminProducts, createAdminProduct, updateAdminProduct, deleteAdminProduct, fetchAdminCategories, createAdminCategory, updateAdminCategory, deleteAdminCategory, fetchAdminOrders, updateAdminOrder, fetchAdminReviews, deleteAdminReview, aiFillProduct, fetchAdminUsers, createAdminUser, updateAdminUser, deleteAdminUser), updated type imports to ./types, kept useShopStore/AuthUser from @/store/shop-store
+- Created src/modules/admin/services/stats.service.ts — getDashboardStats() with all aggregate queries (revenue, orders, products, categories, reviews, lowStock, pending, ordersByStatus, revenueByDay, recentOrders, topProducts)
+- Created src/modules/admin/services/product.service.ts — getAdminProducts (filtering, sorting, pagination), getAdminProductById, createProduct (slug auto-gen, images/tags serialization), updateProduct (partial update with slug auto-derive), deleteProduct (cart item cleanup)
+- Created src/modules/admin/services/category.service.ts — getAdminCategories (with product counts), createCategory (slug auto-gen), updateCategory (partial update), deleteCategory (guard against non-empty categories)
+- Created src/modules/admin/services/order.service.ts — getAdminOrders (list with filters, search, sort, pagination, items+product include), getAdminOrderById, updateOrderStatus
+- Created src/modules/admin/services/review.service.ts — getAdminReviews (list with product name enrichment), deleteReview
+- Created src/modules/admin/services/user.service.ts — getAdminUsers (paginated, excludes password), getAdminUserById, createUser (validation, duplicate check, password hashing via @/modules/shared/auth), updateUser (self-edit guards), deleteUser (token invalidation, self-delete guard)
+- Created src/modules/admin/services/ai-fill.service.ts — aiFillProductFromImage (VLM prompt with category context, JSON parsing with code fence handling, sanitization, price rounding)
+- Moved 11 components to src/modules/admin/components/ with import updates:
+  - AdminLayout.tsx, DashboardView.tsx
+  - ProductManager.tsx, ProductFormDialog.tsx
+  - CategoryManager.tsx, CategoryFormDialog.tsx
+  - OrderManager.tsx, ReviewManager.tsx
+  - UserManager.tsx, UserFormDialog.tsx
+  - LoginDialog.tsx
+  - Updated @/lib/admin-api type imports → @/modules/admin/types
+  - Updated @/lib/admin-api function imports → @/modules/admin/api-client
+  - Kept @/store/shop-store, @/lib/auth, @/lib/rbac imports unchanged
+- Created barrel export src/modules/admin/index.ts re-exporting types and api-client
+- All services import db from @/modules/shared/db; user.service imports hashPassword from @/modules/shared/auth
+- Lint: 0 errors, 4 warnings (pre-existing React Hook Form watch() incompatibility — acceptable)
+
+Stage Summary:
+- 21 files created in src/modules/admin/
+- 7 service files: stats, product, category, order, review, user, ai-fill
+- 11 component files with updated import paths
+- 1 barrel export (index.ts)
+- Original src/lib/admin-api.ts and src/components/admin/ files left untouched
+
+---
+Task ID: 6b
+Agent: Main Orchestrator
+Task: Slim down admin API routes to thin wrappers delegating to module services
+
+Work Log:
+- Read all 7 service files to understand exact function signatures
+- Read all 11 existing route files to understand request parsing and permission strings
+- Verified `requireAuth` import path is `@/modules/shared/auth`
+- Verified permission string literals (e.g. `"products:view"`) match PERMISSIONS constants
+- Rewrote 11 admin API route files as thin wrappers:
+  1. `stats/route.ts` — GET → `getDashboardStats()`
+  2. `products/route.ts` — GET → `getAdminProducts(params)`, POST → `createProduct(body)`
+  3. `products/[id]/route.ts` — GET/PUT/DELETE → `getAdminProductById`, `updateProduct`, `deleteProduct`
+  4. `categories/route.ts` — GET → `getAdminCategories()`, POST → `createCategory(body)`
+  5. `categories/[id]/route.ts` — PUT/DELETE → `updateCategory`, `deleteCategory`
+  6. `orders/route.ts` — GET → `getAdminOrders(params)`
+  7. `orders/[id]/route.ts` — GET/PUT → `getAdminOrderById`, `updateOrderStatus`
+  8. `reviews/route.ts` — GET → `getAdminReviews(params)`, DELETE → `deleteReview(id)` (id from query)
+  9. `users/route.ts` — GET → `getAdminUsers(params)`, POST → `createUser(body)`
+  10. `users/[id]/route.ts` — GET/PUT/DELETE → passes `auth.user.id` for self-edit guards
+  11. `ai-fill-product/route.ts` — POST → `aiFillProductFromImage(image, mimeType)`
+- Removed all direct `db` imports and business logic from routes
+- Kept `requireAuth` calls with permission string literals in HTTP layer
+- Kept request parsing (query params, body JSON, route params) in routes
+- Wrapped all service calls in try/catch → HTTP 500
+- Ran `bun run lint` — 0 errors, 4 pre-existing warnings (unrelated React Hook Form)
+- Dev server compiles cleanly with no errors
+
+Stage Summary:
+- All 11 admin API routes are now thin HTTP wrappers (~20-30 lines each)
+- All business logic lives in `src/modules/admin/services/`
+- Routes only handle: auth, request parsing, error catching, response shaping
+---
+Task ID: 6a
+Agent: Main Orchestrator
+Task: Slim down storefront API routes to thin wrappers delegating to module services
+
+Work Log:
+- Read all 5 service files to understand function signatures:
+  - product.service: getProducts(params), getProductById(id)
+  - cart.service: getCart(sessionId), addToCart(sessionId, productId, quantity), updateCartItem(id, quantity), removeCartItem(id)
+  - order.service: getOrders(sessionId), getOrderById(id)
+  - category.service: getCategories()
+  - checkout.service: processCheckout(sessionId, shippingAddress, paymentMethod)
+- Rewrote 8 storefront API route files as thin HTTP ↔ service wrappers:
+  - /api/products/route.ts → delegates to getProducts
+  - /api/products/[id]/route.ts → delegates to getProductById (with 404 handling for null)
+  - /api/cart/route.ts → GET delegates to getCart, POST delegates to addToCart
+  - /api/cart/[id]/route.ts → PUT delegates to updateCartItem, DELETE delegates to removeCartItem
+  - /api/orders/route.ts → GET delegates to getOrders
+  - /api/orders/[id]/route.ts → GET delegates to getOrderById (with 404 handling for null)
+  - /api/categories/route.ts → GET delegates to getCategories
+  - /api/checkout/route.ts → POST delegates to processCheckout
+- Updated 4 auth/seed route import paths from @/lib/* to @/modules/shared/*:
+  - /api/auth/login/route.ts: @/lib/db → @/modules/shared/db, @/lib/auth → @/modules/shared/auth, @/lib/rbac → @/modules/shared/rbac
+  - /api/auth/me/route.ts: @/lib/auth → @/modules/shared/auth
+  - /api/auth/logout/route.ts: @/lib/db → @/modules/shared/db, @/lib/auth → @/modules/shared/auth
+  - /api/seed/route.ts: @/lib/db → @/modules/shared/db, @/lib/auth → @/modules/shared/auth
+- Maintained backward compatibility: products route supports both `category` and `categoryId` query params
+- Preserved response shapes (e.g., orders wrapped in `{ orders }`, categories in `{ categories }`)
+- All routes keep input validation (400) and error handling (500) at the HTTP layer
+- Verified: lint passes with 0 errors, dev log shows all API routes returning 200
+
+Stage Summary:
+- All 12 API route files refactored: 8 storefront routes are now thin service wrappers, 4 auth/seed routes have updated module imports
+- No business logic remains in route handlers — only HTTP parsing, validation, and response formatting
+- All existing API contracts preserved (same query params, response shapes, error codes)
+
+---
+Task ID: 7
+Agent: Main Orchestrator
+Task: Fix import paths in module components from `@/lib/` to correct module paths
+Status: completed
+
+Changes:
+- Verified all 11 admin component files: `@/lib/admin-api` imports were already corrected to `@/modules/admin/api-client` (no changes needed)
+- Fixed AdminLayout.tsx: `@/lib/rbac` → `@/modules/shared/rbac`
+- Fixed AdminLayout.tsx: `@/lib/utils` → `@/modules/shared/utils`
+- Fixed StarRating.tsx: `@/lib/utils` → `@/modules/shared/utils`
+- Verified zero remaining `@/lib/` references in both `src/modules/admin/components/` and `src/modules/storefront/components/`
+
+Stage Summary:
+- All module component import paths now correctly reference within-module or shared-module locations
+- No stale `@/lib/` references remain in any module component files
+
+---
+Task ID: 6-8
+Agent: main
+Task: Modular monolith refactoring — API routes, imports, cleanup, verification
+
+Work Log:
+- Dispatched 2 parallel agents to slim down all 23 API routes to thin wrappers
+- Storefront routes delegate to modules/storefront/services/* (8 route files)
+- Admin routes delegate to modules/admin/services/* (11 route files)
+- Auth/seed routes updated import paths to modules/shared/*
+- Updated page.tsx imports to use module paths
+- Fixed missing seedDatabase export in storefront api-client
+- Fixed module component imports (AdminLayout, StarRating)
+- Deleted old src/components/shop/ and src/components/admin/ directories
+- Deleted old src/lib/ files (api.ts, admin-api.ts, auth.ts, rbac.ts, db.ts)
+- Kept src/lib/utils.ts as thin re-export for shadcn/ui compatibility
+- Browser-verified: storefront, admin login, dashboard, products, mobile — all passing
+- Lint: 0 errors, 2 pre-existing warnings
+
+Stage Summary:
+- Project now follows modular monolith architecture with 3 clear domain modules
+- All business logic extracted from API routes into service layer
+- Clean separation: shared infrastructure, storefront domain, admin domain
+- Zero errors, full browser verification passed

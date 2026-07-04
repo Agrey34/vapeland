@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/reac
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { useShopStore } from "@/store/shop-store";
-import { useSessionId } from "@/hooks/use-session";
+import { useSessionId } from "@/modules/storefront/hooks/use-session";
 import {
   fetchCategories,
   fetchProducts,
@@ -14,27 +14,28 @@ import {
   fetchOrders,
   fetchOrder,
   seedDatabase,
-} from "@/lib/api";
-import { fetchCurrentUser } from "@/lib/admin-api";
+} from "@/modules/storefront/api-client";
+import type { Category } from "@/modules/storefront/types";
+import { fetchCurrentUser } from "@/modules/admin/api-client";
 import { useQuery } from "@tanstack/react-query";
-import { Header } from "@/components/shop/Header";
-import { HeroBanner } from "@/components/shop/HeroBanner";
-import { ProductGrid } from "@/components/shop/ProductGrid";
-import { CategorySection } from "@/components/shop/CategorySection";
-import { ProductDetail } from "@/components/shop/ProductDetail";
-import { CartDrawer } from "@/components/shop/CartDrawer";
-import { CheckoutForm } from "@/components/shop/CheckoutForm";
-import { OrderConfirmation } from "@/components/shop/OrderConfirmation";
-import { OrderHistory } from "@/components/shop/OrderHistory";
-import { Footer } from "@/components/shop/Footer";
-import AdminLayout from "@/components/admin/AdminLayout";
-import DashboardView from "@/components/admin/DashboardView";
-import ProductManager from "@/components/admin/ProductManager";
-import CategoryManager from "@/components/admin/CategoryManager";
-import OrderManager from "@/components/admin/OrderManager";
-import ReviewManager from "@/components/admin/ReviewManager";
-import UserManager from "@/components/admin/UserManager";
-import LoginDialog from "@/components/admin/LoginDialog";
+import { Header } from "@/modules/storefront/components/Header";
+import { HeroBanner } from "@/modules/storefront/components/HeroBanner";
+import { ProductGrid } from "@/modules/storefront/components/ProductGrid";
+import { CategorySection } from "@/modules/storefront/components/CategorySection";
+import { ProductDetail } from "@/modules/storefront/components/ProductDetail";
+import { CartDrawer } from "@/modules/storefront/components/CartDrawer";
+import { CheckoutForm } from "@/modules/storefront/components/CheckoutForm";
+import { OrderConfirmation } from "@/modules/storefront/components/OrderConfirmation";
+import { OrderHistory } from "@/modules/storefront/components/OrderHistory";
+import { Footer } from "@/modules/storefront/components/Footer";
+import AdminLayout from "@/modules/admin/components/AdminLayout";
+import DashboardView from "@/modules/admin/components/DashboardView";
+import ProductManager from "@/modules/admin/components/ProductManager";
+import CategoryManager from "@/modules/admin/components/CategoryManager";
+import OrderManager from "@/modules/admin/components/OrderManager";
+import ReviewManager from "@/modules/admin/components/ReviewManager";
+import UserManager from "@/modules/admin/components/UserManager";
+import LoginDialog from "@/modules/admin/components/LoginDialog";
 import {
   Select,
   SelectContent,

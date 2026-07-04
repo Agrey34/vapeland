@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
+import { getCart, addToCart } from "@/modules/storefront/services/cart.service";
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,19 +13,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const items = await db.cartItem.findMany({
-      where: { sessionId },
-      include: { product: true },
-      orderBy: { createdAt: "desc" },
-    });
-
-    const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
-    const subtotal = items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
-      0
-    );
-
-    return NextResponse.json({ items, totalCount, subtotal });
+    const cart = await getCart(sessionId);
+    return NextResponse.json(cart);
   } catch (error) {
     console.error("Cart fetch error:", error);
     return NextResponse.json(
@@ -47,31 +36,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Verify product exists
-    const product = await db.product.findUnique({ where: { id: productId } });
-    if (!product) {
-      return NextResponse.json(
-        { error: "Product not found" },
-        { status: 404 }
-      );
-    }
-
-    // Upsert cart item
-    const cartItem = await db.cartItem.upsert({
-      where: {
-        sessionId_productId: { sessionId, productId },
-      },
-      update: {
-        quantity: { increment: quantity },
-      },
-      create: {
-        sessionId,
-        productId,
-        quantity,
-      },
-      include: { product: true },
-    });
-
+    const cartItem = await addToCart(sessionId, productId, quantity);
     return NextResponse.json(cartItem);
   } catch (error) {
     console.error("Cart add error:", error);

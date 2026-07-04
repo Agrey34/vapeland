@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
+import { updateCartItem, removeCartItem } from "@/modules/storefront/services/cart.service";
 
 export async function PUT(
   request: NextRequest,
@@ -17,18 +17,8 @@ export async function PUT(
       );
     }
 
-    if (quantity <= 0) {
-      await db.cartItem.delete({ where: { id } });
-      return NextResponse.json({ deleted: true });
-    }
-
-    const cartItem = await db.cartItem.update({
-      where: { id },
-      data: { quantity },
-      include: { product: true },
-    });
-
-    return NextResponse.json(cartItem);
+    const result = await updateCartItem(id, quantity);
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Cart update error:", error);
     return NextResponse.json(
@@ -44,10 +34,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-
-    await db.cartItem.delete({ where: { id } });
-
-    return NextResponse.json({ success: true });
+    const result = await removeCartItem(id);
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Cart delete error:", error);
     return NextResponse.json(

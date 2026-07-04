@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
+import { db } from "@/modules/shared/db";
 import { NextResponse } from "next/server";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword } from "@/modules/shared/auth";
 
 const categories = [
   {

@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
+import { getOrderById } from "@/modules/storefront/services/order.service";
 
 export async function GET(
   _request: NextRequest,
@@ -7,11 +7,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-
-    const order = await db.order.findUnique({
-      where: { id },
-      include: { items: true },
-    });
+    const order = await getOrderById(id);
 
     if (!order) {
       return NextResponse.json(
