@@ -15,7 +15,8 @@ export type AdminSection =
   | "categories"
   | "orders"
   | "reviews"
-  | "users";
+  | "users"
+  | "audit-logs";
 
 export type AuthUser = {
   id: string;

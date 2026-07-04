@@ -93,6 +93,20 @@ export interface AdminUser {
   updatedAt: string;
 }
 
+export interface AuditLogEntry {
+  id: string;
+  userId: string;
+  userName: string;
+  userRole: string;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  details: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
 export interface AiFilledProduct {
   name: string;
   slug: string;

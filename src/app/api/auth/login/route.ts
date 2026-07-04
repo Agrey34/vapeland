@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/modules/shared/db";
 import { verifyPassword, generateToken } from "@/modules/shared/auth";
 import { getPermissionsForRole } from "@/modules/shared/rbac";
+import { logActionAsync } from "@/modules/admin/services/audit.service";
 
 export async function POST(request: NextRequest) {
   try {
@@ -46,6 +47,18 @@ export async function POST(request: NextRequest) {
     });
 
     const permissions = getPermissionsForRole(user.role as "super_admin" | "admin" | "editor" | "viewer");
+
+    logActionAsync({
+      userId: user.id,
+      userName: user.name,
+      userRole: user.role,
+      action: "login",
+      entity: "auth",
+      entityId: user.id,
+      details: { email: user.email, role: user.role },
+      ipAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null,
+      userAgent: request.headers.get("user-agent") || null,
+    });
 
     return NextResponse.json({
       user: {

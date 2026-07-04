@@ -2,6 +2,8 @@ import { cache } from "react";
 import { db } from "@/modules/shared/db";
 import { Prisma } from "@prisma/client";
 import type { AdminOrder } from "../types";
+import { redactOrderForRole } from "./audit.service";
+import type { Role } from "@/modules/shared/rbac";
 
 export interface GetAdminOrdersParams {
   status?: string;
@@ -12,9 +14,10 @@ export interface GetAdminOrdersParams {
 }
 
 export const getAdminOrders = cache(async function getAdminOrders(
-  params: GetAdminOrdersParams = {}
+  params: GetAdminOrdersParams & { viewerRole?: Role } = {}
 ): Promise<{ orders: AdminOrder[]; total: number; page: number; totalPages: number }> {
   const {
+    viewerRole,
     status,
     search = "",
     page = 1,
@@ -61,15 +64,19 @@ export const getAdminOrders = cache(async function getAdminOrders(
     db.order.count({ where }),
   ]);
 
+  const redactedOrders = viewerRole
+    ? (orders as unknown as AdminOrder[]).map(o => redactOrderForRole(o, viewerRole))
+    : orders as unknown as AdminOrder[];
+
   return {
-    orders: orders as unknown as AdminOrder[],
+    orders: redactedOrders,
     total,
     page,
     totalPages: Math.ceil(total / limit),
   };
 });
 
-export const getAdminOrderById = cache(async function getAdminOrderById(id: string): Promise<AdminOrder> {
+export const getAdminOrderById = cache(async function getAdminOrderById(id: string, viewerRole?: Role): Promise<AdminOrder> {
   const order = await db.order.findUnique({
     where: { id },
     include: { items: true },
@@ -79,7 +86,8 @@ export const getAdminOrderById = cache(async function getAdminOrderById(id: stri
     throw new Error("Order not found");
   }
 
-  return order as unknown as AdminOrder;
+  const typed = order as unknown as AdminOrder;
+  return viewerRole ? redactOrderForRole(typed, viewerRole) : typed;
 });
 
 export interface UpdateOrderStatusData {

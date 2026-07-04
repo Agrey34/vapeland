@@ -5,6 +5,7 @@ import {
   getAdminProducts,
   createProduct,
 } from "@/modules/admin/services/product.service";
+import { logActionAsync, buildAuditContext } from "@/modules/admin/services/audit.service";
 
 export async function GET(request: NextRequest) {
   const auth = await requireAuth(request, ["products:view"]);
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await requireAuth(request, ["products:create"]);
   if (auth.error) return auth.error;
+  const ctx = buildAuditContext(request, auth.user);
   try {
     const body = await request.json();
     const product = await createProduct(body);
@@ -36,6 +38,8 @@ export async function POST(request: NextRequest) {
     revalidateTag("products");
     revalidateTag("categories");
     revalidateTag("stats");
+
+    logActionAsync({ ...ctx, action: "create", entity: "product", entityId: product.id, details: { name: product.name } });
 
     return NextResponse.json({ product }, { status: 201 });
   } catch (error) {

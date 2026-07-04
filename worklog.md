@@ -595,3 +595,68 @@ Stage Summary:
 - **Cache Tags**: products, categories, orders, stats, reviews, users
 - **Files Modified**: 10 service files, 14 API route handlers, 1 config file
 - **"use cache" on route handlers** is NOT production-ready in Next.js 16.1.3 (causes component serialization errors); unstable_cache is the correct approach for API route data caching
+
+---
+Task ID: 5
+Agent: Main Orchestrator
+Task: Integrate audit logging into ALL mutation route handlers and implement RSL field redaction in admin order service
+
+Work Log:
+- Read all existing route handlers and service files to understand current code structure
+- Added `logActionAsync` + `buildAuditContext` imports to 10 route handler files
+- Added audit logging after every successful mutation (POST/PUT/DELETE) as fire-and-forget calls
+- For DELETE operations on products/categories/users, pre-fetched the entity name before deletion to include in audit details
+- For order status changes, fetched the existing order BEFORE updating to capture old status/payment status values
+- For auth login/logout, manually extracted IP and User-Agent from request headers
+- Implemented RLS (Row-Level Security) field redaction in order service:
+  - Added `viewerRole?: Role` parameter to `getAdminOrders` and `getAdminOrderById`
+  - Orders are mapped through `redactOrderForRole()` when viewerRole is provided
+  - Viewers see redacted shipping addresses, session IDs, and user credentials
+- Updated orders list route and orders detail route to pass `viewerRole: auth.user.role as Role`
+- Ran lint — 0 errors, 2 pre-existing warnings (unrelated to this task)
+
+Files Modified:
+- src/app/api/admin/products/route.ts — POST audit log
+- src/app/api/admin/products/[id]/route.ts — PUT/DELETE audit logs
+- src/app/api/admin/categories/route.ts — POST audit log
+- src/app/api/admin/categories/[id]/route.ts — PUT/DELETE audit logs
+- src/app/api/admin/orders/route.ts — viewerRole passthrough
+- src/app/api/admin/orders/[id]/route.ts — PUT audit log with old/new status, GET viewerRole
+- src/app/api/admin/reviews/route.ts — DELETE audit log
+- src/app/api/admin/users/route.ts — POST audit log
+- src/app/api/admin/users/[id]/route.ts — PUT/DELETE audit logs
+- src/app/api/auth/login/route.ts — login audit log
+- src/app/api/auth/logout/route.ts — logout audit log
+- src/modules/admin/services/order.service.ts — RLS redaction integration
+
+Stage Summary:
+- All 10 mutation route handlers now fire-and-forget audit logs via `logActionAsync()`
+- RLS field redaction active for viewer-role users on order list and detail endpoints
+- No existing functionality (revalidateTag, error handling) was modified
+- All audit calls are non-blocking (fire-and-forget pattern)
+
+---
+Task ID: 2-9
+Agent: Main Agent + 2 subagents
+Task: Implement RSL (Row-Level Security) and Audit Log system
+
+Work Log:
+- Added AuditLog Prisma model with: id, userId, userName, userRole, action, entity, entityId, details(JSON), ipAddress, userAgent, createdAt, plus 4 indexes
+- Created audit.service.ts with: logAction(), logActionAsync(), getAuditLogs(), buildAuditContext(), redactOrderForRole(), isFieldRedacted(), getRedactedFields()
+- Added audit_logs:view permission to RBAC (accessible by super_admin, admin, editor, viewer)
+- Added "audit-logs" to AdminSection type and SECTION_PERMISSIONS
+- Integrated logActionAsync() into ALL 13 mutation routes: products CRUD, categories CRUD, orders status change, reviews delete, users CRUD, auth login/logout
+- Implemented RSL field redaction: viewers see redacted shippingAddress and sessionId in orders
+- Updated admin order service with viewerRole parameter for RSL
+- Created /api/admin/audit-logs route with GET handler
+- Created AuditLogView component with: search, entity filter, action filter, paginated table, color-coded badges
+- Added "Audit Log" to admin sidebar navigation
+- Added "Recent Activity" widget to dashboard (3-column grid with audit-recent query)
+- Updated api-client.ts with fetchAuditLogs() function
+- Updated page.tsx AdminViewRouter with audit-logs case
+
+Stage Summary:
+- Audit log captures: who (userId, userName, userRole), what (action, entity, entityId, details JSON), when (createdAt), where (ipAddress, userAgent)
+- RSL: Viewers get redacted PII fields in order data; all roles have appropriate field visibility
+- All 0 lint errors, 2 pre-existing warnings
+- Verified via API: login creates audit entry, audit-logs endpoint returns filtered/paginated results

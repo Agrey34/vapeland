@@ -6,6 +6,8 @@ import {
   updateProduct,
   deleteProduct,
 } from "@/modules/admin/services/product.service";
+import { logActionAsync, buildAuditContext } from "@/modules/admin/services/audit.service";
+import { db } from "@/modules/shared/db";
 
 export async function GET(
   request: NextRequest,
@@ -29,15 +31,19 @@ export async function PUT(
 ) {
   const auth = await requireAuth(request, ["products:edit"]);
   if (auth.error) return auth.error;
+  const ctx = buildAuditContext(request, auth.user);
   try {
     const { id } = await params;
     const body = await request.json();
+    const fieldsChanged = Object.keys(body).join(", ");
     const product = await updateProduct(id, body);
 
     // Invalidate all related caches
     revalidateTag("products");
     revalidateTag("categories");
     revalidateTag("stats");
+
+    logActionAsync({ ...ctx, action: "update", entity: "product", entityId: id, details: { name: product.name, fieldsChanged } });
 
     return NextResponse.json({ product });
   } catch (error) {
@@ -52,14 +58,18 @@ export async function DELETE(
 ) {
   const auth = await requireAuth(request, ["products:delete"]);
   if (auth.error) return auth.error;
+  const ctx = buildAuditContext(request, auth.user);
   try {
     const { id } = await params;
+    const existing = await db.product.findUnique({ where: { id }, select: { name: true } });
     await deleteProduct(id);
 
     // Invalidate all related caches
     revalidateTag("products");
     revalidateTag("categories");
     revalidateTag("stats");
+
+    logActionAsync({ ...ctx, action: "delete", entity: "product", entityId: id, details: { name: existing?.name } });
 
     return NextResponse.json({ success: true });
   } catch (error) {

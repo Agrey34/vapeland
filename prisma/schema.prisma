@@ -96,13 +96,35 @@ model Review {
 }
 
 model User {
-  id        String   @id @default(cuid())
+  id        String      @id @default(cuid())
   name      String
-  email     String   @unique
+  email     String      @unique
   password  String
-  role      String   @default("viewer") // super_admin, admin, editor, viewer
-  active    Boolean  @default(true)
-  token     String?  @unique
+  role      String      @default("viewer") // super_admin, admin, editor, viewer
+  active    Boolean     @default(true)
+  token     String?     @unique
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  auditLogs AuditLog[]
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  userName  String
+  userRole  String
+  action    String   // create, update, delete, login, logout, status_change
+  entity    String   // product, category, order, user, review, auth
+  entityId  String?
+  details   String?  // JSON: { field: oldValue → newValue, ... }
+  ipAddress String?
+  userAgent String?
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([entity])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
 }

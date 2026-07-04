@@ -5,6 +5,7 @@ import {
   getAdminUsers,
   createUser,
 } from "@/modules/admin/services/user.service";
+import { logActionAsync, buildAuditContext } from "@/modules/admin/services/audit.service";
 
 export async function GET(request: NextRequest) {
   const auth = await requireAuth(request, ["users:view"]);
@@ -25,12 +26,15 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await requireAuth(request, ["users:create"]);
   if (auth.error) return auth.error;
+  const ctx = buildAuditContext(request, auth.user);
   try {
     const body = await request.json();
     const user = await createUser(body);
 
     // Invalidate user cache
     revalidateTag("users");
+
+    logActionAsync({ ...ctx, action: "create", entity: "user", entityId: user.id, details: { name: user.name, email: user.email, role: user.role } });
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {

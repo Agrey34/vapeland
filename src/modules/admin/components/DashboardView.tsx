@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import {
   DollarSign,
   ShoppingBag,
@@ -23,8 +23,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { motion } from "framer-motion";
-import { fetchAdminStats } from "@/modules/admin/api-client";
-import type { AdminOrder } from "@/modules/admin/types";
+import { fetchAdminStats, fetchAuditLogs } from "@/modules/admin/api-client";
+import type { AdminOrder, AuditLogEntry } from "@/modules/admin/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -35,6 +35,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/modules/shared/utils";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -192,6 +193,88 @@ function RecentOrdersTable({
   );
 }
 
+function RecentActivityList({
+  logs,
+  loading,
+}: {
+  logs: AuditLogEntry[];
+  loading: boolean;
+}) {
+  const actionBadgeColors: Record<string, string> = {
+    create: "bg-emerald-100 text-emerald-800",
+    update: "bg-blue-100 text-blue-800",
+    delete: "bg-red-100 text-red-800",
+    login: "bg-purple-100 text-purple-800",
+    logout: "bg-zinc-100 text-zinc-700",
+    status_change: "bg-orange-100 text-orange-800",
+  };
+
+  function formatAction(action: string): string {
+    return action
+      .split("_")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-36" />
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full" />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Recent Activity</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-0">
+          {logs.length === 0 && (
+            <p className="text-sm text-muted-foreground">No recent activity</p>
+          )}
+          {logs.map((log, idx) => (
+            <div
+              key={log.id}
+              className={cn(
+                "flex items-center gap-3 py-2.5",
+                idx < logs.length - 1 && "border-b last:border-b-0"
+              )}
+            >
+              <span
+                className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
+                  actionBadgeColors[log.action] ?? "bg-zinc-100 text-zinc-700"
+                }`}
+              >
+                {formatAction(log.action)}
+              </span>
+              <span className="text-sm font-medium capitalize text-foreground">
+                {log.entity}
+              </span>
+              <span className="text-sm text-muted-foreground truncate">
+                {log.userName}
+              </span>
+              <span className="ml-auto shrink-0 text-xs text-muted-foreground whitespace-nowrap">
+                {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
+              </span>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function TopProductsList({
   products,
   loading,
@@ -258,6 +341,12 @@ export default function DashboardView() {
   });
 
   const stats = data?.stats;
+
+  const { data: auditData, isLoading: auditLoading } = useQuery({
+    queryKey: ["admin", "audit-recent"],
+    queryFn: () => fetchAuditLogs({ limit: 10 }),
+    refetchInterval: 30_000,
+  });
 
   const revenueData = React.useMemo(() => {
     if (!stats?.revenueByDay) return [];
@@ -473,7 +562,7 @@ export default function DashboardView() {
       </div>
 
       {/* Bottom Section */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-3">
         <RecentOrdersTable
           orders={stats?.recentOrders ?? []}
           loading={isLoading}
@@ -481,6 +570,10 @@ export default function DashboardView() {
         <TopProductsList
           products={stats?.topProducts ?? []}
           loading={isLoading}
+        />
+        <RecentActivityList
+          logs={auditData?.logs ?? []}
+          loading={auditLoading}
         />
       </div>
     </motion.div>

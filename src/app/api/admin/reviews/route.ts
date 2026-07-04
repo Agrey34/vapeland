@@ -5,6 +5,7 @@ import {
   getAdminReviews,
   deleteReview,
 } from "@/modules/admin/services/review.service";
+import { logActionAsync, buildAuditContext } from "@/modules/admin/services/audit.service";
 
 export async function GET(request: NextRequest) {
   const auth = await requireAuth(request, ["reviews:view"]);
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const auth = await requireAuth(request, ["reviews:delete"]);
   if (auth.error) return auth.error;
+  const ctx = buildAuditContext(request, auth.user);
   try {
     const { searchParams } = request.nextUrl;
     const id = searchParams.get("id");
@@ -40,6 +42,8 @@ export async function DELETE(request: NextRequest) {
     // Invalidate review and product caches
     revalidateTag("reviews");
     revalidateTag("products");
+
+    logActionAsync({ ...ctx, action: "delete", entity: "review", entityId: id });
 
     return NextResponse.json({ success: true });
   } catch (error) {

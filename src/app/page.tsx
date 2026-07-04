@@ -35,6 +35,7 @@ import CategoryManager from "@/modules/admin/components/CategoryManager";
 import OrderManager from "@/modules/admin/components/OrderManager";
 import ReviewManager from "@/modules/admin/components/ReviewManager";
 import UserManager from "@/modules/admin/components/UserManager";
+import AuditLogView from "@/modules/admin/components/AuditLogView";
 import LoginDialog from "@/modules/admin/components/LoginDialog";
 import {
   Select,
@@ -70,6 +71,8 @@ function AdminViewRouter() {
       return <ReviewManager />;
     case "users":
       return <UserManager />;
+    case "audit-logs":
+      return <AuditLogView />;
     default:
       return <DashboardView />;
   }

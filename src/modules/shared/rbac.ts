@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   orders: { view: "orders:view", edit: "orders:edit" },
   reviews: { view: "reviews:view", delete: "reviews:delete" },
   users: { view: "users:view", create: "users:create", edit: "users:edit", delete: "users:delete" },
+  auditLogs: { view: "audit_logs:view" },
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS][keyof typeof PERMISSIONS.dashboard];
@@ -43,6 +44,19 @@ export function getPermissionsForRole(role: Role): string[] {
       );
     case "viewer":
       return allPerms.filter((p: string) => p.endsWith(":view"));
+    case "super_admin":
+      return allPerms;
+    case "admin":
+      return allPerms.filter((p: string) => !p.startsWith("users:"));
+    case "editor":
+      return allPerms.filter((p: string) =>
+        p.startsWith("dashboard:") ||
+        p.startsWith("products:") ||
+        p.startsWith("categories:") ||
+        p === PERMISSIONS.orders.view ||
+        p === PERMISSIONS.reviews.view ||
+        p === PERMISSIONS.auditLogs.view
+      );
     default:
       return [];
   }
@@ -66,6 +80,7 @@ export const SECTION_PERMISSIONS: Record<string, Permission> = {
   orders: PERMISSIONS.orders.view,
   reviews: PERMISSIONS.reviews.view,
   users: PERMISSIONS.users.view,
+  "audit-logs": PERMISSIONS.auditLogs.view,
 };
 
 export function canAccessSection(role: Role, section: string): boolean {

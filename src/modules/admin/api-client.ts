@@ -8,6 +8,7 @@ import type {
   AdminOrder,
   AdminReview,
   AdminUser,
+  AuditLogEntry,
   AiFilledProduct,
 } from "./types";
 
@@ -236,4 +237,27 @@ export function updateAdminUser(
 
 export function deleteAdminUser(id: string): Promise<{ success: boolean }> {
   return adminFetch(`/api/admin/users/${id}`, { method: "DELETE" });
+}
+
+// ─── Audit Logs ───────────────────────────────────────────────────────────
+
+export function fetchAuditLogs(
+  params?: {
+    entity?: string;
+    action?: string;
+    userId?: string;
+    page?: number;
+    limit?: number;
+    search?: string;
+  }
+): Promise<{ logs: AuditLogEntry[]; total: number; page: number; totalPages: number }> {
+  const searchParams = new URLSearchParams();
+  if (params?.entity) searchParams.set("entity", params.entity);
+  if (params?.action) searchParams.set("action", params.action);
+  if (params?.userId) searchParams.set("userId", params.userId);
+  if (params?.page) searchParams.set("page", String(params.page));
+  if (params?.limit) searchParams.set("limit", String(params.limit));
+  if (params?.search) searchParams.set("search", params.search);
+  const query = searchParams.toString();
+  return adminFetch(`/api/admin/audit-logs${query ? `?${query}` : ""}`);
 }
